@@ -131,7 +131,8 @@
     [data-slot='dialog-content'],
     [data-slot='sheet-content'],
     [data-slot='drawer-content'],
-    [data-slot='site-header']
+    [data-slot='site-header'],
+    [data-slot='chart-tooltip']
   ) {
   background: linear-gradient(160deg, var(--glass-sheen), transparent 34%), var(--glass-sheet);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -151,7 +152,8 @@
     [data-slot='dialog-content'],
     [data-slot='sheet-content'],
     [data-slot='drawer-content'],
-    [data-slot='site-header']
+    [data-slot='site-header'],
+    [data-slot='chart-tooltip']
   ) {
   background: linear-gradient(160deg, var(--glass-sheen), transparent 34%), var(--glass-overlay);
 }
@@ -474,7 +476,8 @@
       [data-slot='dialog-content'],
       [data-slot='sheet-content'],
       [data-slot='drawer-content'],
-      [data-slot='site-header']
+      [data-slot='site-header'],
+      [data-slot='chart-tooltip']
     ) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
