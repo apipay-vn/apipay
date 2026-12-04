@@ -9,7 +9,7 @@ This server exposes tools for AI assistants (Claude, Cursor, Codex, Command Code
 ## Prerequisites
 
 - Node.js `>=18.0.0`
-- An ApiPay account with API Keys (`ak_test_...` for sandbox or `ak_live_...` for production) from the [ApiPay Dashboard](https://my.apipay.vn)
+- An ApiPay account with API Keys (`ak_test_...` for sandbox, no prefix for production) from the [ApiPay Dashboard](https://my.apipay.vn)
 
 ---
 
@@ -20,7 +20,7 @@ The MCP server authenticates requests with Base64-encoded `accessKey:secretKey` 
 Configuration is loaded in the following priority:
 
 1. **Environment Variables**:
-   - `APIPAY_ACCESS_KEY`: Merchant Access Key (`ak_test_...` or `ak_live_...`)
+   - `APIPAY_ACCESS_KEY`: Merchant Access Key (`ak_test_...` for sandbox, no prefix for production)
    - `APIPAY_SECRET_KEY`: Merchant Secret Key
    - `APIPAY_API_URL`: (Optional) Base API URL (defaults to `https://app.apipay.vn/v1`)
 2. **CLI Configuration Fallback**:
@@ -385,13 +385,18 @@ The server registers 32 tools. Each tool carries MCP `readOnlyHint` / `destructi
 
 ## Destructive Tools Notice
 
-The following operations permanently change state or remove resources:
+These tools carry `destructiveHint: true` because they overwrite or remove existing data:
 - `cancel_payment`: Cancels an active payment link.
+- `update_product`: Overwrites a product's fields.
+- `update_price`: Overwrites a price's fields.
 - `delete_price`: Deletes an unused price.
+- `update_commerce_customer`: Overwrites a customer's fields.
 - `delete_commerce_customer`: Deletes a customer.
+- `update_webhook`: Overwrites a webhook's URL, banks, events, timeout or extra header.
+- `toggle_webhook`: Turns a webhook on or off.
 - `remove_webhook`: Deletes a registered webhook URL.
-- `send_commerce_invoice`: Sends an email to the customer.
-- `resend_webhook`: Dispatches an outbound HTTP request to the merchant webhook URL.
+
+`send_commerce_invoice` (emails the customer) and `resend_webhook` (sends a real HTTP request to the merchant webhook URL) are not marked destructive, but they still have outside effects.
 
 ---
 

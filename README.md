@@ -56,7 +56,8 @@ apipay pay:create
 Skill giúp Claude Code, Codex, Cursor viết code tích hợp ApiPay đúng chuẩn: dùng sandbox trước, giữ key ở server, kiểm tra chữ ký webhook.
 
 ```
-/plugin install apipay --marketplace apipay-vn/apipay
+/plugin marketplace add apipay-vn/apipay
+/plugin install apipay@apipay
 ```
 
 Ứng dụng chat (Claude, ChatGPT): tải `apipay.zip` ở bản phát hành mới nhất trên GitHub rồi tải lên mục Skills.

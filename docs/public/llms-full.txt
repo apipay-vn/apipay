@@ -1842,8 +1842,8 @@ Add to `opencode.json` (project) or `~/.config/opencode/opencode.json` (global):
 ### Webhooks
 
 - `list_webhooks` — Lists registered webhooks.
-- `create_webhook` — Registers a webhook URL for a bank account.
-- `update_webhook` — Changes a webhook's URL.
+- `create_webhook` — Registers a webhook URL. Covers all your bank accounts unless you pick some.
+- `update_webhook` — Changes a webhook's URL, banks, events, timeout or extra header.
 - `toggle_webhook` — Turns a webhook on or off.
 - `remove_webhook` — Deletes a webhook.
 - `list_webhook_deliveries` — Shows webhook delivery history.
@@ -1986,7 +1986,7 @@ Lan runs an online shop. She wants an order to be marked paid as soon as the cus
 
 1. She installs the **ApiPay Skill** in Claude Code and asks: "Confirm orders automatically when customers pay by bank transfer." The AI writes the checkout and the webhook endpoint the safe way, and tests everything in sandbox first.
 2. She adds the **ApiPay MCP** so the same assistant can look at her account: "Did order ORDER123 get paid?" or "Show this week's failed webhooks."
-3. She uses the **ApiPay CLI** to create a test payment from the terminal and watch the webhook arrive.
+3. She uses the **ApiPay CLI** to create a test payment from the terminal, then `apipay webhooks:history <id>` to check the webhook was delivered.
 
 You do not have to pick one. Use one, two or all three.
 
@@ -2028,7 +2028,8 @@ The skill is plain text instructions. It runs nothing on your computer and never
 ### Claude Code
 
 ```
-/plugin install apipay --marketplace apipay-vn/apipay
+/plugin marketplace add apipay-vn/apipay
+/plugin install apipay@apipay
 ```
 
 ### Codex, Cursor and other coding agents

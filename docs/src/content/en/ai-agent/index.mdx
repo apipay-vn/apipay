@@ -13,7 +13,7 @@ Lan runs an online shop. She wants an order to be marked paid as soon as the cus
 
 1. She installs the **ApiPay Skill** in Claude Code and asks: "Confirm orders automatically when customers pay by bank transfer." The AI writes the checkout and the webhook endpoint the safe way, and tests everything in sandbox first.
 2. She adds the **ApiPay MCP** so the same assistant can look at her account: "Did order ORDER123 get paid?" or "Show this week's failed webhooks."
-3. She uses the **ApiPay CLI** to create a test payment from the terminal and watch the webhook arrive.
+3. She uses the **ApiPay CLI** to create a test payment from the terminal, then `apipay webhooks:history <id>` to check the webhook was delivered.
 
 You do not have to pick one. Use one, two or all three.
 

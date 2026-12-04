@@ -132,6 +132,11 @@ apipay metrics:transactions --json --page 1 --limit 100
 - **Sacombank** — Ngân hàng TMCP Sài Gòn Thương Tín
 - **PGBank** — Ngân hàng TMCP Thịnh Vượng và Phát Triển
 - **Shinhan Bank** — Ngân hàng TNHH MTV Shinhan Việt Nam
+- **Co-opBank** — Ngân hàng Hợp tác xã Việt Nam
+- **Vietcombank** — Ngân hàng TMCP Ngoại thương Việt Nam
+- **MSB** — Ngân hàng TMCP Hàng Hải Việt Nam
+- **TPBank** — Ngân hàng TMCP Tiên Phong
+- **Agribank** — Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam
 
 ## Development
 
