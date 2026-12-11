@@ -373,7 +373,9 @@ Choose a plan, pay and renew under **Pricing** in the sidebar at [my.apipay.vn](
 
 ## Plans
 
-ApiPay charges by the number of successful transactions per month. The **free plan** includes 60 transactions per month; paid plans range from 200 to 500,000. Every plan, including free, can connect multiple banks and has every feature: webhooks, VietQR, Commerce, Payment Speaker, custom domains.
+ApiPay charges by the number of successful transactions per month. The **free plan** includes 60 transactions per month; paid plans range from 200 to 500,000. The free plan supports one bank account. Paid plans support multiple bank accounts. All plans include webhooks, VietQR, Commerce, Payment Speaker, and custom domains.
+
+If you already had multiple bank accounts on the free plan when the limit changed, you can keep or remove them. You can add a bank account on the free plan once you have zero existing connections.
 
 Listed prices are the amount you pay, VAT included. See every plan at [apipay.vn/pricing](https://apipay.vn/pricing).
 
@@ -476,7 +478,7 @@ When a customer transfers money into a connected account, ApiPay:
 2. Matches it to the right payment request.
 3. Notifies you by webhook, notification channel or Payment Speaker.
 
-No manual reconciliation per order. Every plan, including the free plan, can connect multiple banks.
+No manual reconciliation per order. The [free plan](/en/subscription) supports one bank account. Paid plans support multiple bank accounts.
 
 ## Statuses
 
@@ -778,6 +780,8 @@ Source: https://docs.apipay.vn/en/connect-banks
 # How to Connect Banks
 
 Connect a bank account so ApiPay can detect incoming money and notify you as soon as a customer pays. Want your own customers to link their banks? See [ApiPay Connect](/en/connect).
+
+The [free plan](/en/subscription) supports one bank account. An account that is disabled or awaiting confirmation still counts toward this limit.
 
 <iframe
   width="100%"

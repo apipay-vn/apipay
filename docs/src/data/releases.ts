@@ -313,7 +313,7 @@ export const enReleases: ReleaseNote[] = withAnchors([
     version: '1.25.0',
     date: '2026-09-10',
     features: [
-      'Usage Quota Billing — pricing is now based on monthly successful transactions. Start with a free plan (60 tx/month) or pick a paid tier from 200 to 500,000 tx/month. Every quota plan supports connecting multiple bank accounts.',
+      'Usage Quota Billing — pricing is now based on monthly successful transactions. Start with a free plan (60 tx/month) or pick a paid tier from 200 to 500,000 tx/month. See the current plan limits in Subscription.',
       'Free plan — activate from Dashboard → Settings → Subscription at no cost. Extra successful transactions are 350 VND each from prepaid balance. Paid extra usage uses that plan’s rate so service is not interrupted when you exceed quota.',
     ],
     fixes: [],
@@ -1085,7 +1085,7 @@ export const viReleases: ReleaseNote[] = withAnchors([
     version: '1.25.0',
     date: '2026-09-10',
     features: [
-      'Gói hạn mức giao dịch — bảng giá mới tính theo số giao dịch thành công mỗi tháng. Bắt đầu với gói miễn phí (60 giao dịch/tháng) hoặc chọn gói trả phí từ 200 đến 500.000 giao dịch/tháng. Mọi gói hạn mức đều hỗ trợ kết nối nhiều tài khoản ngân hàng.',
+      'Gói hạn mức giao dịch — bảng giá mới tính theo số giao dịch thành công mỗi tháng. Bắt đầu với gói miễn phí (60 giao dịch/tháng) hoặc chọn gói trả phí từ 200 đến 500.000 giao dịch/tháng. Xem giới hạn hiện tại trong mục Gói dịch vụ.',
       'Gói miễn phí — kích hoạt miễn phí tại Dashboard → Cài đặt → Đăng ký. Giao dịch vượt hạn mức là 350 VND/giao dịch trừ từ số dư trả trước. Gói trả phí dùng đơn giá của gói đó, dịch vụ không bị gián đoạn khi vượt hạn mức.',
     ],
     fixes: [],
