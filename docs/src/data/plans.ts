@@ -61,7 +61,7 @@ function docPlan(
 }
 
 export const DOCS_PLANS: DocsPlan[] = [
-  docPlan('QUOTA_60', 60, 380, 0, 10),
+  docPlan('QUOTA_60', 60, 380, 0, 1),
   docPlan('QUOTA_200', 200, 350, 70000),
   docPlan('QUOTA_400', 400, 320, 128000),
   docPlan('QUOTA_600', 600, 300, 180000),
@@ -75,6 +75,7 @@ export const DOCS_PLANS: DocsPlan[] = [
   docPlan('QUOTA_500000', 500000, 150, 75000000),
 ];
 
-export function formatDocsBankLimit(_plan: DocsPlan, locale: 'en' | 'vi'): string {
-  return locale === 'vi' ? 'Không giới hạn' : 'Unlimited';
+export function formatDocsBankLimit(plan: DocsPlan, locale: 'en' | 'vi'): string {
+  if (plan.name === 'QUOTA_60') return String(plan.maxBanks);
+  return locale === 'vi' ? 'Nhiều tài khoản' : 'Multiple accounts';
 }

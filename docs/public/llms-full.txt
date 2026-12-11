@@ -375,7 +375,7 @@ Choose a plan, pay and renew under **Pricing** in the sidebar at [my.apipay.vn](
 
 ApiPay charges by the number of successful transactions per month. The **free plan** includes 60 transactions per month; paid plans range from 200 to 500,000. The free plan supports one bank account. Paid plans support multiple bank accounts. All plans include webhooks, VietQR, Commerce, Payment Speaker, and custom domains.
 
-If you already had multiple bank accounts on the free plan when the limit changed, you can keep or remove them. You can add a bank account on the free plan once you have zero existing connections.
+You can keep or remove bank accounts linked before the limit changed, including accounts linked on a paid plan when you later switch to FREE. You can add a bank account on the free plan once you have zero existing connections.
 
 Listed prices are the amount you pay, VAT included. See every plan at [apipay.vn/pricing](https://apipay.vn/pricing).
 
@@ -441,7 +441,7 @@ In **Pricing**, open **Cancel subscription** and choose:
 - **Cancel at period end**: keep using the plan until the paid term ends, then it does not renew.
 - **Cancel now**: the plan ends immediately and unused value is not refunded.
 
-To cancel immediately, your bank connections must fit the free plan limit. You can keep grandfathered connections. If you have excess connections, remove them or choose **Cancel at period end**.
+To cancel immediately, your bank connections must fit the free plan limit. Connections linked before the limit changed are preserved. If newer connections put you over the limit, remove the excess connections or choose **Cancel at period end**.
 
 ## Refunds
 
