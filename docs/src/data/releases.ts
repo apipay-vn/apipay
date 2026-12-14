@@ -79,6 +79,15 @@ export function getReleaseSidebarChildren(releases: ReleaseNote[], locale: Relea
 
 export const enReleases: ReleaseNote[] = withAnchors([
   {
+    version: '1.37.0',
+    date: '2026-12-14',
+    features: [],
+    fixes: [],
+    improvements: [
+      'Free plan — connect up to two bank accounts. Disabled accounts and accounts awaiting confirmation count toward the two. Banks you linked before this change stay linked, including when you move to the free plan.',
+    ],
+  },
+  {
     version: '1.36.0',
     date: '2026-11-28',
     features: [
@@ -850,6 +859,15 @@ export const enReleases: ReleaseNote[] = withAnchors([
 ]);
 
 export const viReleases: ReleaseNote[] = withAnchors([
+  {
+    version: '1.37.0',
+    date: '2026-12-14',
+    features: [],
+    fixes: [],
+    improvements: [
+      'Gói miễn phí — kết nối được tối đa 2 ngân hàng. Tài khoản đã tạm tắt hoặc đang chờ xác nhận vẫn được tính vào 2 ngân hàng này. Các ngân hàng đã liên kết trước thay đổi này vẫn được giữ nguyên, kể cả khi bạn chuyển sang gói miễn phí.',
+    ],
+  },
   {
     version: '1.36.0',
     date: '2026-11-28',
