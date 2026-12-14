@@ -81,10 +81,25 @@ export const enReleases: ReleaseNote[] = withAnchors([
   {
     version: '1.37.0',
     date: '2026-12-14',
-    features: [],
-    fixes: [],
+    features: [
+      'New Overview — recent transactions sit next to the cash-flow chart, and your top 5 accounts show their share of volume. Each figure has a tooltip with its exact date range and the average per transaction. Use Arrange cards to move, hide, or bring back cards, and Refresh to reload. The usage meter comes first by default.',
+      'Hide amounts — one button on Overview hides every amount and transaction count across the dashboard: figures, charts, balance, usage meter, top accounts, and recent transactions. Your choice is remembered on this device.',
+      'Simpler sidebar — the pages you use every day come first. Integrations open from All integrations; Plan, usage ledger, invoices, and affiliates sit together under Billing; Tools, Help & Support, and Settings are folded at the bottom.',
+      'Mobile app — choose which events a webhook receives when you create or edit it, and see the events on each webhook and delivery card.',
+    ],
+    fixes: [
+      'A webhook set to Selected banks now asks you to pick at least one bank before it saves.',
+      'Agribank, VietinBank, and HDBank logos now show on the payment page.',
+      'On phones, long webhook URLs and ids wrap inside dialogs, the Overview works by touch, and the VietQR paste hint is hidden because pasting an image does not work there.',
+      'Live Test reads Send a test event, and Inspect on a history row scrolls straight to the result.',
+      'The mobile app switch stays visible in dark mode.',
+    ],
     improvements: [
       'Free plan — connect up to two bank accounts. Disabled accounts and accounts awaiting confirmation count toward the two. Banks you linked before this change stay linked, including when you move to the free plan.',
+      'One free plan per person — the free plan cannot be activated, and a bank cannot be added on it, with a phone number or bank account that already belongs to another account with a plan.',
+      'Paying ApiPay by bank transfer — the minimum transfer is 50,000đ. When a plan, renewal, or overage payment comes to less, you transfer 50,000đ and the extra goes to your balance. Paying fully from your balance is not affected.',
+      'Each top-up is limited to 300,000,000đ. Payment requests from the API, WooCommerce, WHMCS, and HostBill reject amounts that are negative, fractional, or larger than a QR can carry.',
+      'Tax code lookup rejects a tax code with a wrong check digit right away, without charging.',
     ],
   },
   {
@@ -862,10 +877,25 @@ export const viReleases: ReleaseNote[] = withAnchors([
   {
     version: '1.37.0',
     date: '2026-12-14',
-    features: [],
-    fixes: [],
+    features: [
+      'Tổng quan mới — giao dịch gần đây nằm cạnh biểu đồ dòng tiền, và 5 tài khoản hàng đầu hiển thị tỷ trọng giao dịch. Mỗi chỉ số có chú thích ghi rõ khoảng thời gian và giá trị trung bình mỗi giao dịch. Dùng Sắp xếp thẻ để di chuyển, ẩn hoặc hiện lại thẻ, và Làm mới để tải lại. Thẻ hạn mức sử dụng mặc định nằm đầu tiên.',
+      'Ẩn số tiền — một nút trên Tổng quan ẩn mọi số tiền và số lượng giao dịch trên dashboard: chỉ số, biểu đồ, số dư, thẻ hạn mức, tài khoản hàng đầu và giao dịch gần đây. Lựa chọn được ghi nhớ trên thiết bị này.',
+      'Thanh bên gọn hơn — các trang dùng hằng ngày nằm trên cùng. Tích hợp mở từ Tất cả tích hợp; Gói dịch vụ, sổ sử dụng, hóa đơn và tiếp thị liên kết nằm chung trong Gói & hoá đơn; Công cụ, Trợ giúp & Hỗ trợ và Cài đặt được thu gọn ở cuối.',
+      'Ứng dụng di động — chọn sự kiện webhook nhận khi tạo hoặc sửa webhook, và xem sự kiện trên từng thẻ webhook và thẻ lần gửi.',
+    ],
+    fixes: [
+      'Webhook chọn Ngân hàng đã chọn giờ yêu cầu chọn ít nhất một ngân hàng trước khi lưu.',
+      'Logo Agribank, VietinBank và HDBank đã hiển thị trên trang thanh toán.',
+      'Trên điện thoại, URL và mã webhook dài được xuống dòng trong hộp thoại, Tổng quan dùng được bằng cảm ứng, và gợi ý dán VietQR được ẩn vì không dán được ảnh trên điện thoại.',
+      'Live Test giờ ghi Gửi sự kiện thử, và bấm xem một dòng lịch sử sẽ cuộn thẳng tới kết quả.',
+      'Nút gạt trong ứng dụng di động không còn bị mất ở chế độ tối.',
+    ],
     improvements: [
       'Gói miễn phí — kết nối được tối đa 2 ngân hàng. Tài khoản đã tạm tắt hoặc đang chờ xác nhận vẫn được tính vào 2 ngân hàng này. Các ngân hàng đã liên kết trước thay đổi này vẫn được giữ nguyên, kể cả khi bạn chuyển sang gói miễn phí.',
+      'Mỗi người một gói miễn phí — không thể kích hoạt gói miễn phí, hoặc thêm ngân hàng trên gói miễn phí, bằng số điện thoại hay tài khoản ngân hàng đã thuộc về một tài khoản khác đang có gói.',
+      'Thanh toán cho ApiPay bằng chuyển khoản — số tiền chuyển khoản tối thiểu là 50.000đ. Khi tiền gói, gia hạn hoặc phí vượt hạn mức thấp hơn mức này, bạn chuyển 50.000đ và phần dư được cộng vào số dư. Thanh toán hoàn toàn bằng số dư thì không bị ảnh hưởng.',
+      'Mỗi lần nạp tối đa 300.000.000đ. Link thanh toán tạo qua API, WooCommerce, WHMCS và HostBill từ chối số tiền âm, số lẻ hoặc lớn hơn mức mã QR cho phép.',
+      'Tra cứu mã số thuế từ chối ngay mã số thuế sai số kiểm tra, không tính phí.',
     ],
   },
   {
