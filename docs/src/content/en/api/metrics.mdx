@@ -34,6 +34,7 @@ In addition to the time filters:
 | `sortOrder`     | string   | No       | `desc` (default) or `asc`                                    |
 | `page`          | number   | No       | Default `1`                                                  |
 | `limit`         | number   | No       | Default `20`, max `100`                                      |
+| `withTotal`     | boolean  | No       | Default `true`. `false` skips the total count and the cache  |
 
 ```bash
 curl -G https://app.apipay.vn/v1/client/metrics/transactions \
@@ -70,6 +71,8 @@ curl -G https://app.apipay.vn/v1/client/metrics/transactions \
   "timestamp": "2026-08-12T10:35:00.000Z"
 }
 ```
+
+This list is cached for a short time. To check for new payments in a loop, send `withTotal=false`: the list is always fresh, and `meta.total` and `meta.totalPages` come back `null`. For instant updates, use [webhooks](/en/api/webhooks) instead of polling.
 
 ## Get a transaction
 

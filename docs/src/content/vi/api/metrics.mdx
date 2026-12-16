@@ -34,6 +34,7 @@ Ngoài bộ lọc thời gian:
 | `sortOrder`     | string   | Không    | `desc` (mặc định) hoặc `asc`                                 |
 | `page`          | number   | Không    | Mặc định `1`                                                 |
 | `limit`         | number   | Không    | Mặc định `20`, tối đa `100`                                  |
+| `withTotal`     | boolean  | Không    | Mặc định `true`. `false` bỏ qua đếm tổng và bộ nhớ đệm       |
 
 ```bash
 curl -G https://app.apipay.vn/v1/client/metrics/transactions \
@@ -70,6 +71,8 @@ curl -G https://app.apipay.vn/v1/client/metrics/transactions \
   "timestamp": "2026-08-12T10:35:00.000Z"
 }
 ```
+
+Danh sách này được lưu bộ nhớ đệm trong thời gian ngắn. Để kiểm tra giao dịch mới theo vòng lặp, truyền `withTotal=false`: danh sách luôn mới nhất, còn `meta.total` và `meta.totalPages` trả về `null`. Muốn nhận ngay khi tiền về, dùng [webhook](/vi/api/webhooks) thay vì gọi API liên tục.
 
 ## Chi tiết giao dịch
 
