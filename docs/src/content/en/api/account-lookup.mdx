@@ -53,6 +53,18 @@ When no account is found, `found` is `false` and `accountName` is `null`.
 
 Supported banks and current prices: `GET /v1/client/account-lookup/options`.
 
+Each bank in that list also has its `swiftCode`, for example when your customer receives money from abroad. It is `null` for e-wallets and banks that have no SWIFT code of their own.
+
+```json
+{
+  "code": "MB",
+  "name": "MB Bank",
+  "fullName": "Ngân hàng TMCP Quân đội",
+  "swiftCode": "MSCBVNVX",
+  "logoUrl": "https://qr.apipay.vn/banks/MB.png"
+}
+```
+
 ## Common errors
 
 | Code | Meaning                                                  |

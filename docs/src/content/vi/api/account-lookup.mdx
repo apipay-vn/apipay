@@ -53,6 +53,18 @@ Khi không tìm thấy, `found` là `false` và `accountName` là `null`.
 
 Danh sách ngân hàng hỗ trợ và giá hiện tại: `GET /v1/client/account-lookup/options`.
 
+Mỗi ngân hàng trong danh sách có thêm `swiftCode`, ví dụ khi khách hàng của bạn nhận tiền từ nước ngoài. Ví điện tử và ngân hàng không có mã SWIFT riêng trả về `null`.
+
+```json
+{
+  "code": "MB",
+  "name": "MB Bank",
+  "fullName": "Ngân hàng TMCP Quân đội",
+  "swiftCode": "MSCBVNVX",
+  "logoUrl": "https://qr.apipay.vn/banks/MB.png"
+}
+```
+
 ## Lỗi thường gặp
 
 | Mã  | Ý nghĩa                                              |
