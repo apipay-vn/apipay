@@ -2,8 +2,8 @@
 
 /* ===== Design Tokens ===== */
 @theme {
-	--font-sans: "Inter", system-ui, -apple-system, sans-serif;
-	--font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	--font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
 	/* Brand colors */
 	--color-primary-50: oklch(0.98 0 0);

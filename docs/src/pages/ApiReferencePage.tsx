@@ -51,6 +51,8 @@ export default function ApiReferencePage() {
             },
             hideClientButton: true,
             persistAuth: true,
+            withDefaultFonts: false,
+            customCss: ':root:root { --scalar-font: "Space Grotesk", system-ui, -apple-system, sans-serif; }',
           }}
         />
       </div>

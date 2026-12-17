@@ -39,9 +39,9 @@ export function Layout() {
 			<header className="sticky top-3 z-40 mt-3 w-[calc(100%-1.5rem)] max-w-6xl self-center">
 				<div data-slot="site-header" aria-hidden className="pointer-events-none absolute inset-0 rounded-full" />
 				<div className="relative flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-5">
-					<Link to={localePath(locale)} className="flex items-center gap-1.5 sm:gap-2">
-						<LogoIcon className="h-6 w-6 text-foreground" />
-						<span className="font-mono text-base font-bold tracking-tight">{t.common.brand}</span>
+					<Link to={localePath(locale)} className="flex items-center gap-2">
+						<LogoIcon className="h-9 w-9 text-primary" />
+						<span className="font-mono text-xl font-bold lowercase tracking-tight">{t.common.brand}</span>
 						<span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground">
 							{t.common.badge}
 						</span>
@@ -83,8 +83,8 @@ export function Layout() {
 				<div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3">
 					<div className="space-y-2">
 						<div className="flex items-center gap-2">
-							<LogoIcon className="h-5 w-5 text-foreground" />
-							<span className="font-mono font-bold tracking-tight">{t.common.brand}</span>
+							<LogoIcon className="h-6 w-6 text-primary" />
+							<span className="font-mono font-bold lowercase tracking-tight">{t.common.brand}</span>
 						</div>
 						<p className="max-w-xs text-sm text-muted-foreground">{t.common.footer.tagline}</p>
 					</div>

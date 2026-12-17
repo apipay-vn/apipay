@@ -15,8 +15,8 @@ export function SiteHeader() {
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
         <a href="https://apipay.vn" className="flex items-center gap-2">
-          <LogoIcon className="h-8 w-8 text-primary" />
-          <span className="hidden font-mono text-xl font-bold sm:inline">ApiPay</span>
+          <LogoIcon className="h-9 w-9 text-primary" />
+          <span className="hidden font-mono text-xl font-bold tracking-tight sm:inline">apipay</span>
         </a>
         <nav data-slot="tabs-list" aria-label="Công cụ miễn phí" className="inline-flex rounded-lg bg-muted p-1">
           {TOOLS.map(t => (

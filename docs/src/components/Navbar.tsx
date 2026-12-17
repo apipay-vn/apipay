@@ -35,7 +35,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 						<span className="navbar-logo-icon">
 							<LogoIcon />
 						</span>
-						<span className="navbar-logo-text">ApiPay</span>
+						<span className="navbar-logo-text">apipay</span>
 						<span className="navbar-logo-badge">docs</span>
 					</a>
 				</div>
@@ -147,7 +147,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 				.navbar-logo {
 					display: flex;
 					align-items: center;
-					gap: 0.6rem;
+					gap: 0.5rem;
 					text-decoration: none;
 					color: var(--color-text);
 				}
@@ -156,8 +156,8 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 					display: flex;
 					align-items: center;
 					justify-content: center;
-					width: 2.2rem;
-					height: 2.2rem;
+					width: 2.25rem;
+					height: 2.25rem;
 					color: var(--color-accent);
 				}
 
@@ -167,9 +167,10 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 				}
 
 				.navbar-logo-text {
+					font-family: var(--font-mono);
 					font-size: 1.25rem;
 					font-weight: 700;
-					letter-spacing: -0.02em;
+					letter-spacing: -0.025em;
 				}
 
 				.navbar-logo-badge {
