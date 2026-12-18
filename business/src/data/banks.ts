@@ -46,8 +46,8 @@ export interface Bank {
 /**
  * Banks where ApiPay issues a virtual account (VA) on link.
  * Mirrors the bank policy used by the ApiPay dashboard: these BINs get a
- * provider-generated VA. Vietcombank personal accounts also get a VA; its
- * business and household accounts settle to the origin account number.
+ * provider-generated VA. Vietcombank and Agribank personal accounts also get
+ * a VA; their business and household accounts settle to the origin account number.
  */
 export const VA_BANK_BINS = [
 	'970422', // MB Bank
@@ -57,11 +57,10 @@ export const VA_BANK_BINS = [
 	'970432', // VPBank
 	'970403', // Sacombank
 	'970424', // Shinhan
-	'970446', // Co-opBank
 ];
 
 export function generatesVa(bankBin: string, accountType?: AccountType): boolean {
-	if (bankBin === '970436') return accountType === 'personal';
+	if (bankBin === '970436' || bankBin === '970405') return accountType === 'personal';
 	return VA_BANK_BINS.includes(bankBin);
 }
 
