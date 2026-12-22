@@ -80,13 +80,10 @@ export default class Sandbox extends AuthenticatedCommand {
 		const where = file === ".env" ? "" : ` --env-path ${file}`;
 		console.log("");
 		console.log("  Next:");
-		for (const command of [
-			`apipay listen --forward-to http://localhost:3000/webhook${where}`,
-			`apipay pay:create --sandbox --amount 10000 --content ORDER1${where}`,
-			"apipay pay:simulate <test_pr_...>",
-		]) {
-			console.log(`    ${chalk.cyan(command)}`);
-		}
+		console.log(`  1. Start your app with ${file}, then keep this running:`);
+		console.log(`     ${chalk.cyan(`apipay listen --forward-to http://localhost:3000/webhooks/apipay${where}`)}`);
+		console.log("  2. Place an order in your app, then pay it from another terminal. Use the publicId that the app stored:");
+		console.log(`     ${chalk.cyan("apipay pay:simulate <test_pr_...>")}`);
 		this.outputJson({
 			envFile: file,
 			written,

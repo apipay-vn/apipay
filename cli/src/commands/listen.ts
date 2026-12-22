@@ -26,7 +26,7 @@ export default class Listen extends BaseCommand {
 	};
 
 	static override examples = [
-		"<%= config.bin %> listen --forward-to http://localhost:3000/webhook",
+		"<%= config.bin %> listen --forward-to http://localhost:3000/webhooks/apipay",
 	];
 
 	async run(): Promise<void> {
@@ -35,7 +35,7 @@ export default class Listen extends BaseCommand {
 			? flags["forward-to"]
 			: `http://${flags["forward-to"]}`;
 		if (!URL.canParse(target)) {
-			this.error("--forward-to must be a URL, for example http://localhost:3000/webhook", {exit: 1});
+			this.error("--forward-to must be a URL, for example http://localhost:3000/webhooks/apipay", {exit: 1});
 		}
 
 		const env = readSandboxEnv(flags["env-path"]);

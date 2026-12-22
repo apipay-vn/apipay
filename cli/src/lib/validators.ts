@@ -111,7 +111,7 @@ export function validateWebhookUrl(input: string): string | true {
 			}
 		}
 	} catch {
-		return "Please enter a valid URL (e.g., https://example.com/webhook).";
+		return "Please enter a valid URL (e.g., https://example.com/webhooks/apipay).";
 	}
 
 	return true;

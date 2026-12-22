@@ -36,15 +36,15 @@ Try a payment and receive its webhook on localhost, without a real bank, real mo
 ```bash
 apipay login --email you@example.com     # Approve it in the browser
 apipay sandbox                           # Test bank, API key and webhook, written to .env
-apipay listen --forward-to http://localhost:3000/webhook    # Keep this running
+apipay listen --forward-to http://localhost:3000/webhooks/apipay    # Keep this running
 
-# In another terminal
-apipay pay:create --sandbox --amount 10000 --content ORDER1
-apipay pay:simulate test_pr_...          # Use the ID from the previous command
+# Place an order in your app, then pay it from another terminal
+apipay pay:simulate test_pr_...          # The publicId that your app stored with the order
 ```
 
 - `apipay sandbox` writes `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_WEBHOOK_SECRET` and `APIPAY_BANK_PUBLIC_ID`. It fills in missing names only, never prints a secret and can be run again safely.
 - `apipay listen` signs each webhook with `APIPAY_WEBHOOK_SECRET` in the `ApiPay-Signature` header, as ApiPay does for real payments. One payment sends `transaction.in` and `payment_request.completed`, each once. If your server is down, start it and simulate a new payment.
+- No checkout yet? `apipay pay:create --sandbox --amount 10000 --content ORDER1` creates a payment request to pay. It belongs to no order, so it only shows that your endpoint answers.
 - To use another file, such as `.env.local`, pass `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
 
 ## Commands
