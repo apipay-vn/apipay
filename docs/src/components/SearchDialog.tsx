@@ -17,7 +17,7 @@ interface SearchDialogProps {
 }
 
 const searchOptions = {
-	keys: ["title", "description", "section"],
+	keys: ["title", "description", "section", "label"],
 	threshold: 0.45,
 	ignoreLocation: true,
 	includeScore: true,

@@ -14,7 +14,7 @@
 - [Bank Accounts](https://docs.apipay.vn/en/banking.md): Connect and manage your Vietnamese bank accounts to receive payments via ApiPay
 - [Sandbox & Live Test](https://docs.apipay.vn/en/sandbox.md): Test payments and webhooks without real money
 - [Dashboard Guide](https://docs.apipay.vn/en/dashboard.md): Navigate and use your ApiPay dashboard effectively
-- [Connect Banks](https://docs.apipay.vn/en/connect-banks.md): Link your Vietnamese bank account to start receiving payments via ApiPay
+- [Connect Banks](https://docs.apipay.vn/en/connect-banks.md): Supported banks and how to link your bank account to receive payments via ApiPay
 - [ApiPay Connect](https://docs.apipay.vn/en/connect.md): Let your customers link their own receiving bank accounts with a one-time link, no tech team needed
 - [Stores and Staff](https://docs.apipay.vn/en/stores-staff.md): Group your receiving accounts by store and give each team member access to only the payments they handle
 - [Payment Speaker](https://docs.apipay.vn/en/payment-speaker.md): Turn any phone, tablet, or computer into a real-time bank transfer voice announcement speaker for free
@@ -39,10 +39,10 @@
 
 ## API Reference
 
-- [Authentication](https://docs.apipay.vn/en/api/authentication.md): How to authenticate requests to the ApiPay API
+- [Authentication](https://docs.apipay.vn/en/api/authentication.md): How to authenticate requests with your API key
 - [Payment Requests](https://docs.apipay.vn/en/api/payment-requests.md): Create and manage payment requests
 - [Commerce](https://docs.apipay.vn/en/api/commerce.md): Products, prices, reusable payment links, customers and receipts
-- [Webhooks](https://docs.apipay.vn/en/api/webhooks.md): Receive payment notifications by webhook
+- [Webhooks](https://docs.apipay.vn/en/api/webhooks.md): Receive payment notifications by webhook (IPN)
 - [Banks](https://docs.apipay.vn/en/api/banks.md): API for connecting and managing bank accounts
 - [Metrics](https://docs.apipay.vn/en/api/metrics.md): Look up transactions and summary figures
 - [Account Lookup](https://docs.apipay.vn/en/api/account-lookup.md): Check a bank account holder name before you send money

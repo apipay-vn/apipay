@@ -14,7 +14,7 @@
 - [Quản lý tài khoản ngân hàng](https://docs.apipay.vn/vi/banking.md): Kết nối và quản lý tài khoản ngân hàng Việt Nam để nhận thanh toán qua ApiPay
 - [Sandbox & Live Test](https://docs.apipay.vn/vi/sandbox.md): Kiểm thử thanh toán và webhook mà không cần tiền thật
 - [Hướng dẫn Dashboard](https://docs.apipay.vn/vi/dashboard.md): Cách dùng dashboard ApiPay để quản lý thanh toán, ngân hàng và tích hợp
-- [Cách kết nối ngân hàng](https://docs.apipay.vn/vi/connect-banks.md): Liên kết tài khoản ngân hàng Việt Nam để bắt đầu nhận thanh toán qua ApiPay
+- [Cách kết nối ngân hàng](https://docs.apipay.vn/vi/connect-banks.md): Ngân hàng được hỗ trợ và cách liên kết tài khoản để nhận thanh toán qua ApiPay
 - [ApiPay Connect](https://docs.apipay.vn/vi/connect.md): Gửi link để khách hàng tự liên kết tài khoản ngân hàng nhận tiền, không cần đội kỹ thuật
 - [Cửa hàng và nhân viên](https://docs.apipay.vn/vi/stores-staff.md): Nhóm tài khoản nhận tiền theo từng cửa hàng và cấp cho mỗi nhân viên quyền truy cập đúng phần việc họ phụ trách
 - [Loa Thanh Toán](https://docs.apipay.vn/vi/payment-speaker.md): Biến điện thoại, máy tính bảng hoặc máy tính thành loa thông báo chuyển khoản ngân hàng thời gian thực hoàn toàn miễn phí
@@ -39,10 +39,10 @@
 
 ## API Reference
 
-- [Xác thực API](https://docs.apipay.vn/vi/api/authentication.md): Cách xác thực request khi gọi ApiPay API
+- [Xác thực API](https://docs.apipay.vn/vi/api/authentication.md): Cách xác thực request bằng khóa API
 - [Payment Requests API](https://docs.apipay.vn/vi/api/payment-requests.md): Tạo và quản lý yêu cầu thanh toán
 - [Commerce API](https://docs.apipay.vn/vi/api/commerce.md): Sản phẩm, mức giá, link thanh toán dùng lại, khách hàng và biên lai
-- [Webhooks](https://docs.apipay.vn/vi/api/webhooks.md): Nhận thông báo thanh toán qua webhook
+- [Webhooks](https://docs.apipay.vn/vi/api/webhooks.md): Nhận thông báo thanh toán qua webhook (IPN)
 - [Quản lý ngân hàng](https://docs.apipay.vn/vi/api/banks.md): API kết nối và quản lý tài khoản ngân hàng
 - [Metrics API](https://docs.apipay.vn/vi/api/metrics.md): Tra cứu giao dịch và số liệu tổng quan
 - [Tra cứu số tài khoản](https://docs.apipay.vn/vi/api/account-lookup.md): Kiểm tra tên chủ tài khoản ngân hàng trước khi chuyển tiền

@@ -1,5 +1,5 @@
-import {searchItems} from '@/utils/searchIndex';
-import {useCallback, useEffect, useState, type CSSProperties} from 'react';
+import {createSearchItems} from '@/utils/searchIndex';
+import {useCallback, useEffect, useMemo, useState, type CSSProperties} from 'react';
 import {Outlet, useLocation} from 'react-router-dom';
 import {
   DOCS_DEFAULT_DESCRIPTION,
@@ -73,6 +73,7 @@ export function Layout({routeMetadata}: LayoutProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [dismissedBanners, setDismissedBanners] = useState<Partial<Record<PromoBannerId, boolean>>>({});
   const {pathname} = useLocation();
+  const searchItems = useMemo(() => createSearchItems(routeMetadata), [routeMetadata]);
 
   const visibleBanners = PROMO_BANNER_ORDER.filter(id => !dismissedBanners[id]);
   const bannerHeight = visibleBanners.length * PROMO_BANNER_HEIGHT_REM;
