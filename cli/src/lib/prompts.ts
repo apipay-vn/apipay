@@ -9,6 +9,7 @@ import {
 import {
 	validateAccountName,
 	validateAccountNumber,
+	validateAmount,
 	validateApiKeyName,
 	validateCccd,
 	validateEmail,
@@ -235,11 +236,7 @@ export async function promptWebhookScope(
 export async function promptAmount(): Promise<string> {
 	return input({
 		message: "Amount (optional, leave empty for flexible amount):",
-		validate: (val) => {
-			if (!val.trim()) return true;
-			if (!/^\d+$/.test(val.trim())) return "Amount must contain only digits";
-			return true;
-		},
+		validate: validateAmount,
 	});
 }
 

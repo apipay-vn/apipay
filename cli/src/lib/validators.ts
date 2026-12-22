@@ -34,6 +34,10 @@ export function validatePaymentContent(val: string): string | true {
 	return true;
 }
 
+export function validateAmount(input: string): string | true {
+	return /^\d*$/.test(input.trim()) || "Amount must contain only digits";
+}
+
 export function validateEmail(input: string): string | true {
 	const trimmed = input.trim();
 	if (!trimmed) return "Email is required";

@@ -8,6 +8,7 @@ import {promptWebhookScope, promptWebhookUrl} from "../../lib/prompts.js";
 import {
 	parseWebhookEvents,
 	validateWebhookHeaderName,
+	validateWebhookUrl,
 	WEBHOOK_EVENTS,
 } from "../../lib/validators.js";
 
@@ -24,6 +25,10 @@ export default class WebhooksAdd extends ApiKeyCommand {
 
 	static override flags = {
 		...ApiKeyCommand.baseFlags,
+		"webhook-url": Flags.string({
+			description:
+				"HTTPS webhook URL. Skips every question; without a bank flag the webhook covers all banks",
+		}),
 		"bank-public-id": Flags.string({
 			description:
 				"Legacy: bind the webhook to a single bank account by public ID",
@@ -54,6 +59,7 @@ export default class WebhooksAdd extends ApiKeyCommand {
 
 	static override examples = [
 		"<%= config.bin %> webhooks:add",
+		"<%= config.bin %> webhooks:add --webhook-url https://example.com/webhooks/apipay",
 		"<%= config.bin %> webhooks:add --all-banks",
 		"<%= config.bin %> webhooks:add --bank-public-id bnk_abc123 --timeout-seconds 8",
 		'<%= config.bin %> webhooks:add --bank-public-ids "bnk_a,bnk_b" --extra-header-name X-Api-Key --extra-header-value secret',
@@ -62,6 +68,14 @@ export default class WebhooksAdd extends ApiKeyCommand {
 
 	async run(): Promise<void> {
 		const {flags} = await this.parse(WebhooksAdd);
+
+		const urlFlag = flags["webhook-url"]?.trim();
+		if (urlFlag !== undefined) {
+			const urlCheck = validateWebhookUrl(urlFlag);
+			if (urlCheck !== true) this.error(urlCheck, {exit: 1});
+		} else if (!process.stdin.isTTY) {
+			this.error("There is no terminal to ask in. Pass --webhook-url <url>.", {exit: 1});
+		}
 
 		console.log("");
 		console.log(chalk.bold("  Add Webhook"));
@@ -90,6 +104,7 @@ export default class WebhooksAdd extends ApiKeyCommand {
 
 		// Step 1: Fetch banks to select from (only needed for interactive scope)
 		const needsBankList =
+			urlFlag === undefined &&
 			flags["bank-public-id"] === undefined &&
 			flags["bank-public-ids"] === undefined &&
 			!flags["all-banks"];
@@ -126,7 +141,7 @@ export default class WebhooksAdd extends ApiKeyCommand {
 			bankPublicId = trimmed;
 		} else if (flags["bank-public-ids"] !== undefined) {
 			bankPublicIds = parseBankPublicIds(flags["bank-public-ids"]);
-		} else if (flags["all-banks"]) {
+		} else if (!needsBankList) {
 			// all banks — omit both fields
 		} else {
 			const scope = await promptWebhookScope(banks);
@@ -140,7 +155,7 @@ export default class WebhooksAdd extends ApiKeyCommand {
 		}
 
 		// Step 3: Webhook URL
-		const webhookUrl = await promptWebhookUrl();
+		const webhookUrl = urlFlag ?? (await promptWebhookUrl());
 
 		// Step 4: Assemble the payload
 		const body: Record<string, any> = {webhookUrl};

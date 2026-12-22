@@ -1,7 +1,7 @@
 import {ApiClient} from "./api-client.js";
-import {getApiBaseUrl} from "./config.js";
+import {getApiBaseUrl, getApiKey} from "./config.js";
 
-function getClientBanksBaseUrl(): string {
+export function getV1BaseUrl(): string {
 	const baseUrl = getApiBaseUrl().replace(/\/+$/, "");
 	if (/\/v[12]$/.test(baseUrl)) {
 		return baseUrl.replace(/\/v[12]$/, "/v1");
@@ -10,7 +10,13 @@ function getClientBanksBaseUrl(): string {
 }
 
 export function getClientBanksApi(): ApiClient {
-	return new ApiClient(getClientBanksBaseUrl());
+	return new ApiClient(getV1BaseUrl());
+}
+
+/** ApiPay gives no API key to an account without a bank, so the first bank is added with the login. */
+export function banksAuthMode(): "apikey" | "jwt" {
+	const key = getApiKey();
+	return key?.accessKey && key.secretKey ? "apikey" : "jwt";
 }
 
 export function unwrapApiMessage<T = any>(data: any): T {
@@ -40,7 +46,7 @@ export async function fetchClientBanks(): Promise<any[]> {
 	do {
 		const data = await api.get<BanksResponse>(
 			`/client/banks?page=${page}&limit=${BANKS_PAGE_SIZE}`,
-			"apikey",
+			banksAuthMode(),
 		);
 		const pageBanks = Array.isArray(data) ? data : unwrapApiMessage<any[]>(data);
 		if (Array.isArray(pageBanks)) {

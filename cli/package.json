@@ -23,7 +23,8 @@
     "lint": "eslint src/",
     "clean": "rimraf dist oclif.manifest.json",
     "prepublishOnly": "npm run clean && npm run build",
-    "tsc": "tsc --noEmit"
+    "tsc": "tsc --noEmit",
+    "test": "tsc -b && node --test"
   },
   "dependencies": {
     "@inquirer/prompts": "^7.5.0",

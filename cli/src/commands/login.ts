@@ -52,13 +52,27 @@ export default class Login extends BaseCommand {
 		const {flags} = await this.parse(Login);
 
 		// Already logged in?
-		if (isLoggedIn()) {
-			const auth = getAuth()!;
+		const auth = isLoggedIn() ? getAuth()! : undefined;
+		const sameAccount =
+			auth && flags.email?.trim().toLowerCase() === auth.email.toLowerCase();
+		if (sameAccount && (await this.sessionWorks())) {
+			success(`Already logged in as ${chalk.bold(auth.email)}`);
+			this.outputJson({email: auth.email, userId: auth.userId});
+			return;
+		}
+		if (auth && !sameAccount) {
 			warn(`Already logged in as ${chalk.bold(auth.email)}`);
+			if (!process.stdin.isTTY) {
+				this.error("To switch accounts, run `apipay login` in a terminal.", {exit: 1});
+			}
 			const relogin = await promptConfirm(
 				"Login again or login with a different account?",
 			);
 			if (!relogin) return;
+		}
+
+		if (!flags.email && !process.stdin.isTTY) {
+			this.error("There is no terminal to ask in. Pass --email <address>.", {exit: 1});
 		}
 
 		// Clear existing state before starting a new login session
@@ -77,6 +91,15 @@ export default class Login extends BaseCommand {
 
 		// Magic link flow (default — best UX)
 		return this.loginWithBrowserApproval(email, flags["no-browser"]);
+	}
+
+	private async sessionWorks(): Promise<boolean> {
+		try {
+			await this.api.post("/auth/me", undefined, "jwt");
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	private async loginWithBrowserApproval(

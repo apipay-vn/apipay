@@ -218,7 +218,7 @@ export function getSupportedBank(value: string): SupportedBank | undefined {
 	return SUPPORTED_BANKS.find((bank) => bank.value === value);
 }
 
-export const SETUP_STEPS = ["login", "api-key", "bank", "webhook"] as const;
+export const SETUP_STEPS = ["login", "bank", "api-key", "webhook"] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
 /** Magic link polling config */

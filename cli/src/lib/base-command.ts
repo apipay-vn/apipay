@@ -1,7 +1,7 @@
 import {Command, Flags} from "@oclif/core";
 import chalk from "chalk";
 import ora, {type Ora} from "ora";
-import {ApiClient, formatApiError, getApiClient} from "./api-client.js";
+import {ApiClient, ApiError, formatApiError, getApiClient} from "./api-client.js";
 import {getApiKey, isLoggedIn} from "./config.js";
 
 /**
@@ -33,7 +33,18 @@ export abstract class BaseCommand extends Command {
 		this.jsonOutput = (flags as any).json ?? false;
 		this.quietOutput = (flags as any).quiet ?? false;
 		this.api = getApiClient();
-		this.spinner = ora({isSilent: this.quietOutput || this.jsonOutput});
+		this.spinner = ora({
+			isSilent: this.quietOutput || this.jsonOutput,
+			// In a terminal without a size, ora clears lines forever.
+			isEnabled: process.stderr.columns === 0 ? false : undefined,
+		});
+		// Banners go to stderr so that stdout holds only the JSON.
+		if (this.jsonOutput) console.log = console.error;
+	}
+
+	protected override async catch(error: Error & {exitCode?: number}): Promise<any> {
+		if (error instanceof ApiError) this.handleError(error);
+		return super.catch(error);
 	}
 
 	/** Require JWT auth — exits with error if not logged in */
@@ -57,15 +68,35 @@ export abstract class BaseCommand extends Command {
 		}
 	}
 
+	/** The account-wide switch that a login follows. It also switches the dashboard. */
+	protected async isSandboxMode(): Promise<boolean> {
+		const me = await this.api.post("/auth/me", undefined, "jwt");
+		return Boolean(me?.sandboxModeEnabled);
+	}
+
+	protected async setSandboxMode(enabled: boolean, retries?: number): Promise<void> {
+		await this.api.request("PATCH", "/users/me", {
+			body: {sandboxModeEnabled: enabled},
+			authMode: "jwt",
+			retries,
+		});
+	}
+
 	/** Output JSON data or formatted text */
 	protected outputJson(data: any): void {
 		if (this.jsonOutput) {
-			console.log(JSON.stringify(data, null, 2));
+			process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
 		}
 	}
 
-	/** Handle API errors with user-friendly messages */
-	protected handleError(error: unknown): never {
+	/** Handle API errors with user-friendly messages. `envFile` is where the test key came from, if one was used. */
+	protected handleError(error: unknown, envFile?: string): never {
+		if (envFile && error instanceof ApiError && error.statusCode === 401) {
+			this.error(
+				`ApiPay rejected the test key in ${envFile}. Remove its APIPAY_ lines and run \`apipay sandbox\` again.`,
+				{exit: 2},
+			);
+		}
 		const msg = formatApiError(error);
 		this.error(msg, {exit: 2});
 	}

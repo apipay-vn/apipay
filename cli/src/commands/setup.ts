@@ -2,7 +2,7 @@ import chalk from 'chalk';
 import {BaseCommand} from '../lib/base-command.js';
 import {formatBankLabel} from '../lib/banks.js';
 import {fetchClientBanks} from '../lib/client-banks.js';
-import {getApiKey, getAuth, isLoggedIn, markStepComplete} from '../lib/config.js';
+import {clearApiKey, getApiKey, getAuth, isLoggedIn, markStepComplete} from '../lib/config.js';
 import {SETUP_STEPS, type SetupStep} from '../lib/constants.js';
 import {
   banner,
@@ -28,16 +28,22 @@ import WebhooksAdd from './webhooks/add.js';
  * `apipay setup` — Guided setup wizard.
  * Walks users through the complete setup flow every time:
  *   1. Login (skipped only if already authenticated)
- *   2. Generate / confirm API key  (always refetched from API)
- *   3. Add bank account            (always refetched from API)
+ *   2. Add bank account            (always refetched from API)
+ *   3. Generate / confirm API key  (always refetched from API)
  *   4. Register webhook            (always refetched from API)
  */
 export default class Setup extends BaseCommand {
-  static override description = 'Set up ApiPay interactively — login, generate API key, add bank, register webhook';
+  static override description = 'Set up ApiPay interactively — login, add bank, generate API key, register webhook';
 
   static override examples = ['<%= config.bin %> setup'];
 
   async run(): Promise<void> {
+    if (!process.stdin.isTTY) {
+      this.error('Setup asks questions, so it needs a terminal. For a test setup without questions, run `apipay sandbox`.', {
+        exit: 1,
+      });
+    }
+
     banner();
     console.log(chalk.gray('Initializing ApiPay SDK...'));
     console.log('');
@@ -70,22 +76,23 @@ export default class Setup extends BaseCommand {
       console.log('');
     }
 
-    // Step 2: API Key — always refetch and allow create/keep
     if (!isLoggedIn()) {
       this.error('Login is required before proceeding. Run `apipay login` first.', {exit: 1});
     }
-    console.log(stepLabel(2, totalSteps, 'Generate API Key'));
-    console.log(chalk.gray('  Create an API key to authenticate your integration.\n'));
-    await KeysCreate.run([]);
-    console.log('');
-
-    // Step 3: Add Bank — always refetch from API
-    if (!getApiKey()) {
-      this.error('API key is required. Run `apipay keys:create` first.', {
-        exit: 1,
-      });
+    if (await this.isSandboxMode()) {
+      const goLive = await promptConfirm(
+        'Your account is in sandbox mode, and setup connects a real bank. Switch to live mode?',
+        true
+      );
+      if (!goLive) {
+        info('Nothing changed. For a test setup, run `apipay sandbox`.');
+        return;
+      }
+      await this.setSandboxMode(false);
     }
-    console.log(stepLabel(3, totalSteps, 'Add Bank Account'));
+
+    // Step 2: Add Bank — always refetch from API
+    console.log(stepLabel(2, totalSteps, 'Add Bank Account'));
     console.log(chalk.gray('  Connect a bank account to start receiving payments.\n'));
 
     let existingBanks: any[] = [];
@@ -95,12 +102,12 @@ export default class Setup extends BaseCommand {
       this.spinner.stop();
     } catch (error: any) {
       this.spinner.stop();
-      if (error?.statusCode === 401) {
-        this.error('Authentication failed. Make sure you have entered your API key correctly.', {
-          exit: 1,
-        });
+      // The saved API key was revoked. Go on with the login; step 3 sets a new key.
+      if (error?.statusCode === 401 && getApiKey()) {
+        clearApiKey();
+        existingBanks = await fetchClientBanks();
       }
-      // Non-fatal: proceed to add flow if fetch fails
+      // Otherwise non-fatal: proceed to add flow if fetch fails
     }
 
     if (existingBanks.length > 0) {
@@ -125,6 +132,18 @@ export default class Setup extends BaseCommand {
     } else {
       await BanksAdd.run([]);
     }
+    console.log('');
+
+    const banks = await fetchClientBanks();
+    if (!banks.some((b) => b.status === 'ACTIVE')) {
+      info('Your bank has not confirmed the account yet. Run `apipay setup` again once it is active.');
+      return;
+    }
+
+    // Step 3: API Key — always refetch and allow create/keep
+    console.log(stepLabel(3, totalSteps, 'Generate API Key'));
+    console.log(chalk.gray('  Create an API key to authenticate your integration.\n'));
+    await KeysCreate.run([]);
     console.log('');
 
     // Step 4: Add Webhook — always refetch from API
@@ -217,8 +236,8 @@ export default class Setup extends BaseCommand {
   private printChecklist(): void {
     const labels: Record<SetupStep, string> = {
       login: 'Login',
-      'api-key': 'API Key',
       bank: 'Bank account',
+      'api-key': 'API Key',
       webhook: 'Webhook',
     };
 

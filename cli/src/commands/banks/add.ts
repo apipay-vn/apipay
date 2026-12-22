@@ -1,6 +1,6 @@
 import chalk from "chalk";
-import {ApiKeyCommand} from "../../lib/base-command.js";
-import {getClientBanksApi} from "../../lib/client-banks.js";
+import {AuthenticatedCommand} from "../../lib/base-command.js";
+import {banksAuthMode, getClientBanksApi} from "../../lib/client-banks.js";
 import {markStepComplete} from "../../lib/config.js";
 import {getSupportedBank} from "../../lib/constants.js";
 import {info, kvLine, success} from "../../lib/formatters.js";
@@ -15,12 +15,20 @@ import {
 	promptOtp,
 } from "../../lib/prompts.js";
 
-export default class BanksAdd extends ApiKeyCommand {
+export default class BanksAdd extends AuthenticatedCommand {
 	static override description = "Add a bank account to your ApiPay integration";
 
 	static override examples = ["<%= config.bin %> banks:add"];
 
 	async run(): Promise<void> {
+		const authMode = banksAuthMode();
+		if (authMode === "jwt" && (await this.isSandboxMode())) {
+			this.error(
+				"Your account is in sandbox mode, so this would only add a test bank. Switch the dashboard to live first.",
+				{exit: 1},
+			);
+		}
+
 		console.log("");
 		console.log(chalk.bold("  Add Bank Account"));
 		console.log(chalk.gray("  ────────────────"));
@@ -69,7 +77,7 @@ export default class BanksAdd extends ApiKeyCommand {
 					...(identity ? {identity} : {}),
 					...(acbUserId ? {acbUserId} : {}),
 				},
-				"apikey",
+				authMode,
 			);
 
 			const result = data?.data ?? data;
@@ -117,7 +125,7 @@ export default class BanksAdd extends ApiKeyCommand {
 							accountNumber,
 							otpNumber: otp,
 						},
-						"apikey",
+						authMode,
 					);
 
 					const confirmed = otpResult?.data ?? otpResult;

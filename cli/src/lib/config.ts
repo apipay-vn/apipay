@@ -175,12 +175,6 @@ export function markStepComplete(step: SetupStep): void {
 	}
 }
 
-export function getNextIncompleteStep(): SetupStep | null {
-	const completed = getCompletedSteps();
-	const allSteps: SetupStep[] = ["login", "api-key", "bank", "webhook"];
-	return allSteps.find((s) => !completed.includes(s)) ?? null;
-}
-
 export function getApiBaseUrl(): string {
 	return (
 		process.env.APIPAY_API_URL ||

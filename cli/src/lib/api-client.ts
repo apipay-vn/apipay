@@ -39,7 +39,14 @@ type AuthMode = "jwt" | "apikey" | "none";
 export class ApiClient {
 	private baseUrl: string;
 
-	constructor(baseUrl?: string) {
+	/** Server clock at the last response, in ms. */
+	serverTime = Date.now();
+
+	/** `key` replaces the API key saved in the CLI config. */
+	constructor(
+		baseUrl?: string,
+		private key?: {accessKey: string; secretKey: string},
+	) {
 		this.baseUrl = baseUrl ?? getApiBaseUrl();
 	}
 
@@ -61,7 +68,7 @@ export class ApiClient {
 				headers["Authorization"] = `Bearer ${auth.accessToken}`;
 			}
 		} else if (authMode === "apikey") {
-			const key = getApiKey();
+			const key = this.key ?? getApiKey();
 			if (key?.accessKey && key?.secretKey) {
 				const encodedCredentials = Buffer.from(
 					`${key.accessKey}:${key.secretKey}`,
@@ -143,6 +150,7 @@ export class ApiClient {
 				}
 
 				const json = (await res.json()) as any;
+				if (json?.timestamp) this.serverTime = Date.parse(json.timestamp);
 
 				if (!res.ok) {
 					throw new ApiError(res.status, json);
@@ -212,9 +220,9 @@ export function formatApiError(error: unknown): string {
 	if (error instanceof ApiError) {
 		switch (error.statusCode) {
 			case 401:
-				return `${chalk.red("Authentication failed.")} Make sure you have configured API key correctly.`;
+				return `${chalk.red("Authentication failed:")} ${error.message}. Run ${chalk.cyan("apipay login")} again, or check your API key.`;
 			case 403:
-				return `${chalk.red("Permission denied.")} You don't have access to this resource.`;
+				return `${chalk.red("Permission denied:")} ${error.message}`;
 			case 404:
 				return chalk.red("Resource not found.");
 			case 409:
@@ -233,5 +241,5 @@ export function formatApiError(error: unknown): string {
 		return `${chalk.red("Cannot reach the API server.")} Check your connection or run ${chalk.cyan("apipay config:set apiBaseUrl <url>")} to update the endpoint.`;
 	}
 
-	return chalk.red(String(error));
+	return chalk.red(error instanceof Error ? error.message : String(error));
 }

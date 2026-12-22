@@ -24,12 +24,39 @@ apipay setup
 
 # Or step-by-step:
 apipay login                  # Authenticate (browser approval or email/password)
-apipay keys:create            # Generate your API key
 apipay banks:add              # Connect a bank account
+apipay keys:create            # Generate your API key
 apipay webhooks:add           # Register a webhook for notifications
 ```
 
+## Test on your machine
+
+Try a payment and receive its webhook on localhost, without a real bank, real money or a tunnel. After the login nothing asks a question, so a coding agent can run it too.
+
+```bash
+apipay login --email you@example.com     # Approve it in the browser
+apipay sandbox                           # Test bank, API key and webhook, written to .env
+apipay listen --forward-to http://localhost:3000/webhook    # Keep this running
+
+# In another terminal
+apipay pay:create --sandbox --amount 10000 --content ORDER1
+apipay pay:simulate test_pr_...          # Use the ID from the previous command
+```
+
+- `apipay sandbox` writes `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_WEBHOOK_SECRET` and `APIPAY_BANK_ID`. It fills in missing names only, never prints a secret and can be run again safely.
+- `apipay listen` signs each webhook with `APIPAY_WEBHOOK_SECRET` in the `ApiPay-Signature` header, as ApiPay does for real payments. One payment sends `transaction.in` and `payment_request.completed`, each once. If your server is down, start it and simulate a new payment.
+- To use another file, such as `.env.local`, pass `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
+
 ## Commands
+
+### Local testing
+
+| Command | Description |
+|---------|-------------|
+| `apipay sandbox` | Create a test bank, API key and webhook, and write them to `.env` |
+| `apipay listen --forward-to URL` | Forward sandbox webhooks to a server on your machine |
+| `apipay pay:create --sandbox` | Create a test payment request with the test key in `.env` |
+| `apipay pay:simulate <ID>` | Pay a test payment request (`test_pr_...`) |
 
 ### Authentication
 
@@ -94,7 +121,7 @@ apipay webhooks:add           # Register a webhook for notifications
 
 | Flag | Description |
 |------|-------------|
-| `--json` | Output raw JSON (for scripting/CI) |
+| `--json` | Print only JSON on stdout (for scripting/CI) |
 | `--quiet` / `-q` | Suppress interactive output |
 | `--help` / `-h` | Show command help |
 | `--version` / `-v` | Show CLI version |
@@ -116,9 +143,14 @@ Use non-interactive flags for automation:
 
 ```bash
 apipay login --email user@example.com --password "$APIPAY_PASSWORD"
+apipay keys:create --name my-shop
+apipay webhooks:add --webhook-url https://example.com/webhooks/apipay
+apipay pay:create --amount 50000 --content ORDER123 --json
 apipay banks:list --json
 apipay metrics:transactions --json --page 1 --limit 100
 ```
+
+`keys:create` stops if you already have an API key. Add `--replace` to revoke it first; apps that use the old key stop working. `pay:create` uses your only active bank, or the one in `--bank-public-id`.
 
 ## Supported Banks
 
