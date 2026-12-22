@@ -108,6 +108,7 @@ const APP_STEPS: FlowStep[] = [
 
 const FLOWS: Record<LinkMode, AccountFlow> = {
   otp: {steps: OTP_STEPS},
+  instant: {steps: OTP_STEPS.filter(step => !step.title.includes('OTP'))},
   manual: {steps: MANUAL_STEPS},
   app: {steps: APP_STEPS},
 };
@@ -132,12 +133,20 @@ const MSB_REFERRAL_NOTE =
   'Do not edit the referral code when linking.';
 const MSB_ONCE_NOTE =
   'Each account can only be linked once. It cannot be linked again after unlinking, or if it is already linked elsewhere.';
+const OCB_CONTRACT_NOTES = [
+  'Business and household accounts sign a contract with OCB before ApiPay activates the account.',
+  'Processing usually takes 2–3 days.',
+];
 const PENDING_NOTE =
   'After you submit, the dashboard may show the account as pending while ApiPay activates it.';
 const VIB_SPEAKER_NOTE =
   'Register for the payment speaker on VIB Business before linking, or VIB will refuse to create the VA.';
 const VIETINBANK_CONTENT_NOTE =
   'Transactions into VietinBank accounts carry no transfer content, so they cannot be matched by content.';
+const VIETCOMBANK_APP_NOTES = [
+  'Scan the QR code or tap “Open Vietcombank” on the dashboard, then approve the request in the Vietcombank app.',
+  'After approval, ApiPay issues a virtual account (VA) number for this account.',
+];
 const VIETCOMBANK_CONTRACT_NOTES = [
   'Prepare: entity name, original Vietcombank account number, tax code, address, legal representative and their phone number.',
   'Vietcombank signs a VCB OneQR service contract with you, then ApiPay activates the account.',
@@ -157,7 +166,7 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
     business: [
       AGRIBANK_ECOMMERCE_NOTE,
       'Businesses must submit Form 01 (see Attachments) at an Agribank branch before linking, and tell the bank officer they use the speaker of Công ty cổ phần Công nghệ HENO, the company behind Tingee. No branch visit is needed if it was already submitted.',
-      PENDING_NOTE,
+      'The account links at once, with no OTP. ApiPay issues a virtual account (VA) after linking.',
     ],
   },
   bidv: {
@@ -166,7 +175,7 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
       'Processing usually takes 3–5 days.',
     ],
   },
-  hdbank: {personal: [COMING_SOON_NOTE], household: [COMING_SOON_NOTE], business: [COMING_SOON_NOTE]},
+  hdbank: {business: [COMING_SOON_NOTE]},
   mb: {household: [MB_VOLUME_NOTE], business: [MB_VOLUME_NOTE]},
   msb: {
     personal: [MSB_REFERRAL_NOTE, MSB_ONCE_NOTE],
@@ -178,12 +187,7 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
       PENDING_NOTE,
     ],
   },
-  ocb: {
-    business: [
-      'Businesses sign a contract with OCB before ApiPay activates the account.',
-      'Processing usually takes 2–3 days.',
-    ],
-  },
+  ocb: {household: OCB_CONTRACT_NOTES, business: OCB_CONTRACT_NOTES},
   sacombank: {
     household: ['Household linking uses the same self-serve flow as a personal account.'],
   },
@@ -201,11 +205,11 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
     ],
   },
   vietcombank: {
-    personal: [
-      'Scan the QR code or tap “Open Vietcombank” on the dashboard, then approve the request in the Vietcombank app.',
-      'After approval, ApiPay issues a virtual account (VA) number for this Personal account.',
+    personal: VIETCOMBANK_APP_NOTES,
+    household: [
+      'Sync the household business account with the VCB Digibank app before linking.',
+      ...VIETCOMBANK_APP_NOTES,
     ],
-    household: VIETCOMBANK_CONTRACT_NOTES,
     business: VIETCOMBANK_CONTRACT_NOTES,
   },
   vietinbank: {

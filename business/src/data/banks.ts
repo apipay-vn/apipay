@@ -1,5 +1,5 @@
 export type AccountType = 'personal' | 'household' | 'business';
-export type LinkMode = 'otp' | 'manual' | 'app';
+export type LinkMode = 'otp' | 'instant' | 'manual' | 'app';
 export type Locale = 'vi' | 'en';
 
 export const ACCOUNT_TYPES: Record<AccountType, {short: string; vi: string; en: string; glossary: string}> = {
@@ -12,6 +12,7 @@ export const ACCOUNT_TYPE_KEYS: AccountType[] = ['personal', 'household', 'busin
 
 export const MODE_TAGS: Record<LinkMode, {vi: string; en: string; slug: string}> = {
 	otp: {vi: 'Tự thao tác', en: 'Self-serve', slug: 'self-serve'},
+	instant: {vi: 'Tự thao tác', en: 'Self-serve', slug: 'self-serve'},
 	manual: {vi: 'Kích hoạt thủ công', en: 'Manual activation', slug: 'manual'},
 	app: {vi: 'Duyệt trên app ngân hàng', en: 'Bank app approval', slug: 'bank-app'},
 };
@@ -46,8 +47,8 @@ export interface Bank {
 /**
  * Banks where ApiPay issues a virtual account (VA) on link.
  * Mirrors the bank policy used by the ApiPay dashboard: these BINs get a
- * provider-generated VA. Vietcombank and Agribank personal accounts also get
- * a VA; their business and household accounts settle to the origin account number.
+ * provider-generated VA. So do Agribank and Vietcombank personal and household
+ * accounts; Vietcombank business settles to the origin account number.
  */
 export const VA_BANK_BINS = [
 	'970422', // MB Bank
@@ -60,7 +61,8 @@ export const VA_BANK_BINS = [
 ];
 
 export function generatesVa(bankBin: string, accountType?: AccountType): boolean {
-	if (bankBin === '970436' || bankBin === '970405') return accountType === 'personal';
+	if (bankBin === '970405') return true;
+	if (bankBin === '970436') return accountType === 'personal' || accountType === 'household';
 	return VA_BANK_BINS.includes(bankBin);
 }
 
@@ -103,7 +105,7 @@ export const BANKS: Bank[] = [
 		fullName: 'Ngân hàng TMCP Phương Đông',
 		searchNames: ['ocb', 'phương đông'],
 		accountTypes: ['personal', 'household', 'business'],
-		modes: {personal: 'otp', household: 'otp', business: 'manual'},
+		modes: {personal: 'otp', household: 'manual', business: 'manual'},
 	},
 	{
 		slug: 'pgbank',
@@ -132,8 +134,8 @@ export const BANKS: Bank[] = [
 		name: 'Shinhan',
 		fullName: 'Ngân hàng TMCP Shinhan Việt Nam',
 		searchNames: ['shinhan', 'shbvn'],
-		accountTypes: ['personal', 'business'],
-		modes: {personal: 'otp', business: 'manual'},
+		accountTypes: ['business'],
+		modes: {business: 'manual'},
 	},
 	{
 		slug: 'vietcombank',
@@ -143,7 +145,7 @@ export const BANKS: Bank[] = [
 		fullName: 'Ngân hàng TMCP Ngoại Thương Việt Nam',
 		searchNames: ['vietcombank', 'vcb', 'ngoại thương'],
 		accountTypes: ['personal', 'household', 'business'],
-		modes: {personal: 'app', household: 'manual', business: 'manual'},
+		modes: {personal: 'app', household: 'app', business: 'manual'},
 	},
 	{
 		slug: 'vietinbank',
@@ -213,7 +215,7 @@ export const BANKS: Bank[] = [
 		fullName: 'Ngân hàng Nông nghiệp và Phát triển Nông thôn Việt Nam',
 		searchNames: ['agribank', 'nông nghiệp', 'phát triển nông thôn'],
 		accountTypes: ['personal', 'household', 'business'],
-		modes: {personal: 'otp', household: 'otp', business: 'manual'},
+		modes: {personal: 'otp', household: 'otp', business: 'instant'},
 	},
 	// Placeholder: generic manual steps until the HDBank flow is confirmed.
 	{
@@ -223,8 +225,8 @@ export const BANKS: Bank[] = [
 		name: 'HDBank',
 		fullName: 'Ngân hàng TMCP Phát triển TP. Hồ Chí Minh',
 		searchNames: ['hdbank', 'phát triển tp hồ chí minh', 'hd bank'],
-		accountTypes: ['personal', 'household', 'business'],
-		modes: {personal: 'manual', household: 'manual', business: 'manual'},
+		accountTypes: ['business'],
+		modes: {business: 'manual'},
 	},
 ];
 

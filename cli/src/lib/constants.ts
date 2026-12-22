@@ -141,7 +141,6 @@ export const SUPPORTED_BANKS = [
 		bankName: "Shinhan Bank",
 		name: "Shinhan Bank — Ngân hàng TNHH MTV Shinhan Việt Nam",
 		accountTypes: [
-			"personal-account",
 			"business-account",
 		] satisfies AccountType[],
 		requiresIdentity: true,

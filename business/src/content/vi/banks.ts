@@ -108,6 +108,7 @@ const APP_STEPS: FlowStep[] = [
 
 const FLOWS: Record<LinkMode, AccountFlow> = {
   otp: {steps: OTP_STEPS},
+  instant: {steps: OTP_STEPS.filter(step => !step.title.includes('OTP'))},
   manual: {steps: MANUAL_STEPS},
   app: {steps: APP_STEPS},
 };
@@ -132,12 +133,20 @@ const MSB_REFERRAL_NOTE =
   'Không chỉnh sửa mã giới thiệu khi liên kết.';
 const MSB_ONCE_NOTE =
   'Mỗi tài khoản chỉ liên kết một lần. Đã huỷ liên kết hoặc đã liên kết ở nơi khác thì không liên kết lại được.';
+const OCB_CONTRACT_NOTES = [
+  'Doanh nghiệp và hộ kinh doanh ký hợp đồng 2 bên với OCB trước khi ApiPay kích hoạt.',
+  'Thời gian xử lý thường 2–3 ngày.',
+];
 const PENDING_NOTE =
   'Sau khi gửi yêu cầu, dashboard có thể hiển thị trạng thái chờ kích hoạt trong lúc ApiPay xử lý.';
 const VIB_SPEAKER_NOTE =
   'Cần đăng ký nhận loa trên VIB Business trước khi liên kết, nếu không VIB sẽ từ chối tạo VA.';
 const VIETINBANK_CONTENT_NOTE =
   'Giao dịch vào tài khoản VietinBank không kèm nội dung chuyển khoản, nên không đối soát được theo nội dung.';
+const VIETCOMBANK_APP_NOTES = [
+  'Quét mã QR hoặc bấm “Mở Vietcombank” trên dashboard, sau đó duyệt yêu cầu trong app Vietcombank.',
+  'Sau khi duyệt, ApiPay cấp số tài khoản ảo (VA) cho tài khoản này.',
+];
 const VIETCOMBANK_CONTRACT_NOTES = [
   'Chuẩn bị: tên đơn vị, số tài khoản gốc tại Vietcombank, mã số thuế, địa chỉ, người đại diện và số điện thoại người đại diện.',
   'Vietcombank ký hợp đồng dịch vụ VCB OneQR với bạn, sau đó ApiPay kích hoạt.',
@@ -157,7 +166,7 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
     business: [
       AGRIBANK_ECOMMERCE_NOTE,
       'Doanh nghiệp nộp Mẫu 01 (tải ở mục Tài liệu đính kèm) tại chi nhánh Agribank trước khi liên kết, và báo cán bộ ngân hàng là dùng loa của Công ty cổ phần Công nghệ HENO, đơn vị vận hành Tingee. Đã nộp trước đó thì không cần ra quầy.',
-      PENDING_NOTE,
+      'Tài khoản được liên kết ngay, không cần OTP. ApiPay cấp số tài khoản ảo (VA) sau khi liên kết.',
     ],
   },
   bidv: {
@@ -166,7 +175,7 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
       'Thời gian xử lý thường 3–5 ngày.',
     ],
   },
-  hdbank: {personal: [COMING_SOON_NOTE], household: [COMING_SOON_NOTE], business: [COMING_SOON_NOTE]},
+  hdbank: {business: [COMING_SOON_NOTE]},
   mb: {household: [MB_VOLUME_NOTE], business: [MB_VOLUME_NOTE]},
   msb: {
     personal: [MSB_REFERRAL_NOTE, MSB_ONCE_NOTE],
@@ -178,12 +187,7 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
       PENDING_NOTE,
     ],
   },
-  ocb: {
-    business: [
-      'Doanh nghiệp ký hợp đồng 2 bên với OCB trước khi ApiPay kích hoạt.',
-      'Thời gian xử lý thường 2–3 ngày.',
-    ],
-  },
+  ocb: {household: OCB_CONTRACT_NOTES, business: OCB_CONTRACT_NOTES},
   sacombank: {
     household: ['Liên kết HKD dùng chung luồng tự thao tác với tài khoản cá nhân.'],
   },
@@ -201,11 +205,11 @@ export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> 
     ],
   },
   vietcombank: {
-    personal: [
-      'Quét mã QR hoặc bấm “Mở Vietcombank” trên dashboard, sau đó duyệt yêu cầu trong app Vietcombank.',
-      'Sau khi duyệt, ApiPay cấp số tài khoản ảo (VA) cho tài khoản Cá nhân này.',
+    personal: VIETCOMBANK_APP_NOTES,
+    household: [
+      'Đồng bộ tài khoản hộ kinh doanh với ứng dụng VCB Digibank trước khi liên kết.',
+      ...VIETCOMBANK_APP_NOTES,
     ],
-    household: VIETCOMBANK_CONTRACT_NOTES,
     business: VIETCOMBANK_CONTRACT_NOTES,
   },
   vietinbank: {
