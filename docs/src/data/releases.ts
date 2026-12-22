@@ -83,7 +83,7 @@ export const enReleases: ReleaseNote[] = withAnchors([
     date: '2026-12-22',
     features: [
       'Low-balance warning — when your balance covers fewer than 100 more transactions, ApiPay tells you by email, in the dashboard, on your phone, and in the chat channels you connected. The same channels tell you if service stops because the balance ran out.',
-      'Enough for the next renewal — in the last month of your term, the top-up form offers the amount your next renewal still needs. If auto-renew is on and you have some balance but not enough, the reminder email and the renewal banner show the missing amount with a button to top it up.',
+      'Enough for the next renewal — in the last month of your term, the top-up form offers the amount your next renewal still needs. If auto-renew is on and you have some balance but not enough, the reminder email and the renewal banner tell you how much to top up, with a button for it.',
     ],
     fixes: [
       'The top-up QR shows its real time left, up to 60 minutes.',
@@ -908,7 +908,7 @@ export const viReleases: ReleaseNote[] = withAnchors([
     date: '2026-12-22',
     features: [
       'Cảnh báo sắp hết số dư — khi số dư chỉ còn đủ cho dưới 100 giao dịch, ApiPay báo cho bạn qua email, trên dashboard, trên điện thoại và trong các kênh chat bạn đã kết nối. Các kênh này cũng báo khi dịch vụ tạm dừng vì hết số dư.',
-      'Đủ gia hạn kỳ tới — trong tháng cuối của kỳ hạn, form nạp tiền gợi ý đúng số tiền kỳ gia hạn tới còn thiếu. Nếu đang bật tự động gia hạn và có số dư nhưng chưa đủ, email nhắc và thanh thông báo gia hạn hiển thị số tiền còn thiếu kèm nút nạp ngay.',
+      'Đủ gia hạn kỳ tới — trong tháng cuối của kỳ hạn, form nạp tiền gợi ý số tiền đủ cho kỳ gia hạn tới. Nếu đang bật tự động gia hạn và có số dư nhưng chưa đủ, email nhắc và thanh thông báo gia hạn cho biết cần nạp bao nhiêu, kèm nút nạp ngay.',
     ],
     fixes: [
       'Mã QR nạp tiền hiển thị đúng thời gian còn lại, tối đa 60 phút.',
