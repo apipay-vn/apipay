@@ -27,11 +27,11 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^7.5.0",
-    "@oclif/core": "^4.2.10",
-    "@oclif/plugin-autocomplete": "^3.2.20",
-    "@oclif/plugin-help": "^6.2.25",
-    "@oclif/plugin-not-found": "^3.2.35",
-    "@oclif/plugin-warn-if-update-available": "^3.1.30",
+    "@oclif/core": "^5.1.18",
+    "@oclif/plugin-autocomplete": "^4.0.6",
+    "@oclif/plugin-help": "^7.0.15",
+    "@oclif/plugin-not-found": "^4.0.14",
+    "@oclif/plugin-warn-if-update-available": "^4.0.5",
     "chalk": "^5.4.1",
     "cli-table3": "^0.6.5",
     "conf": "^13.1.0",
@@ -40,12 +40,12 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.5",
-    "rimraf": "^6.0.1",
+    "rimraf": "^6.1.6",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.3"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "oclif": {
     "bin": "apipay",

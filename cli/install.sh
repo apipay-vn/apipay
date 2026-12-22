@@ -4,7 +4,7 @@
 # Install: curl -fsSL https://apipay.vn/install | bash
 #
 # Installs the `apipay` CLI tool via npm.
-# Requires Node.js >= 18 and npm >= 9.
+# Requires Node.js >= 22 and npm >= 9.
 #
 
 set -euo pipefail
@@ -74,7 +74,7 @@ check_node() {
   local major
   major="$(echo "$version" | cut -d. -f1)"
 
-  if [ "$major" -lt 18 ]; then
+  if [ "$major" -lt 22 ]; then
     return 1
   fi
 
@@ -147,7 +147,7 @@ main() {
     success "Node.js ${node_version}"
   else
     echo ""
-    fail "Node.js >= 18 is required but not found.
+    fail "Node.js >= 22 is required but not found.
 
   Install Node.js using one of these methods:
 
