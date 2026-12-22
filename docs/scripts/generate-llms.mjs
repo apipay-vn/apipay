@@ -8,6 +8,7 @@
  * Usage: node scripts/generate-llms.mjs
  */
 
+import assert from 'assert/strict';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
@@ -18,7 +19,6 @@ const CONTENT_ROOT = path.join(ROOT, 'src/content');
 const CONTENT_DIR = path.join(CONTENT_ROOT, 'en');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const SITE_URL = 'https://docs.apipay.vn';
-const BASE_URL = `${SITE_URL}/en`;
 
 // Sidebar structure for grouping
 const SIDEBAR_SECTIONS = [
@@ -100,38 +100,28 @@ function extractFrontmatter(content) {
   return frontmatter;
 }
 
+const CODE = /(```[\s\S]*?```|`[^`\n]+`)/;
+
 /**
- * Strip JSX components from MDX content, leaving plain markdown
+ * Strip JSX tags from MDX content, leaving plain markdown. Code is left alone: `<Auth>` there is a placeholder.
  */
 function stripJsx(content) {
-  // Remove frontmatter
-  let result = content.replace(/^---\n[\s\S]*?\n---\n\n?/, '');
-
-  // Remove JSX components like <Callout>, <CodeTabs>, etc.
-  // Keep the content between opening and closing tags
-  result = result.replace(/<Callout[^>]*>([\s\S]*?)<\/Callout>/g, '$1');
-  result = result.replace(/<CodeTabs>([\s\S]*?)<\/CodeTabs>/g, '$1');
-  result = result.replace(/<PricingTabs[^>]*\/>/g, '');
-  result = result.replace(/<OnboardingPricingTable[^>]*\/>/g, '');
-
-  // Remove self-closing JSX tags
-  result = result.replace(/<[A-Z][a-zA-Z]*[^>]*\/>/g, '');
-
-  // Remove remaining JSX tags but keep content
-  result = result.replace(/<\/?[A-Z][a-zA-Z]*[^>]*>/g, '');
-
-  // Clean up extra whitespace
-  result = result.replace(/\n{3,}/g, '\n\n');
-  result = result.trim();
-
-  return result;
+  return content
+    .replace(/^---\n[\s\S]*?\n---\n\n?/, '')
+    .split(CODE)
+    .map((part, i) => (i % 2 ? part : part.replace(/<\/?[A-Z][a-zA-Z]*[^>]*>/g, '')))
+    .join('')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
+assert.equal(stripJsx('<Callout type="tip">Send `Bearer <Auth>`</Callout>'), 'Send `Bearer <Auth>`');
+
 /**
- * Convert file path to URL path
+ * Site path of a page: en + api/webhooks.mdx → en/api/webhooks, en + index.mdx → en
  */
-function fileToUrl(file) {
-  return file.replace(/\.mdx$/, '').replace(/\/index$/, '');
+function pagePath(locale, file) {
+  return [locale, file.replace(/\.mdx$/, '').replace(/(^|\/)index$/, '')].filter(Boolean).join('/');
 }
 
 /**
@@ -152,7 +142,6 @@ const LLMS_HEADERS = {
 
 function generateLlmsTxt(locale = 'en') {
   const contentDir = path.join(CONTENT_ROOT, locale);
-  const baseUrl = `${SITE_URL}/${locale}`;
   let output = LLMS_HEADERS[locale];
 
   for (const section of SIDEBAR_SECTIONS) {
@@ -166,9 +155,9 @@ function generateLlmsTxt(locale = 'en') {
       const frontmatter = extractFrontmatter(content);
       const description = frontmatter.description || '';
       const label = locale === 'en' ? item.label : frontmatter.title || item.label;
-      const url = `${baseUrl}/${fileToUrl(item.file)}`;
 
-      output += `- [${label}](${url})`;
+      // Hosted MCP (core mcp-docs.service.ts) parses these lines.
+      output += `- [${label}](${SITE_URL}/${pagePath(locale, item.file)})`;
       if (description) {
         output += `: ${description}`;
       }
@@ -177,9 +166,9 @@ function generateLlmsTxt(locale = 'en') {
     output += '\n';
   }
 
-  output += `## Interactive API Reference
+  output += `## API Schema
 
-- [API Reference](${baseUrl}/api-reference): Interactive API documentation with try-it console
+- [OpenAPI](${SITE_URL}/openapi.json): Every endpoint, parameter and response as an OpenAPI file
 
 `;
 
@@ -206,10 +195,9 @@ function generateLlmsFullTxt() {
       const content = fs.readFileSync(filePath, 'utf-8');
       const frontmatter = extractFrontmatter(content);
       const title = frontmatter.title || item.label;
-      const url = `${BASE_URL}/${fileToUrl(item.file)}`;
 
       output += `### ${title}\n\n`;
-      output += `Source: ${url}\n\n`;
+      output += `Source: ${SITE_URL}/${pagePath('en', item.file)}\n\n`;
       output += stripJsx(content);
       output += '\n\n';
     }
@@ -230,21 +218,18 @@ function listMdx(dir) {
 function generatePageMarkdown() {
   let count = 0;
   for (const locale of ['en', 'vi']) {
-    const outDir = path.join(PUBLIC_DIR, locale);
-    fs.rmSync(outDir, {recursive: true, force: true});
+    fs.rmSync(path.join(PUBLIC_DIR, locale), {recursive: true, force: true});
     const contentDir = path.join(CONTENT_ROOT, locale);
 
     for (const filePath of listMdx(contentDir)) {
-      const rel = path.relative(contentDir, filePath).split(path.sep).join('/');
-      const route = fileToUrl(rel) === 'index' ? '' : fileToUrl(rel);
+      const page = pagePath(locale, path.relative(contentDir, filePath).split(path.sep).join('/'));
       const content = fs.readFileSync(filePath, 'utf-8');
       const {title, description} = extractFrontmatter(content);
-      const url = `${SITE_URL}/${locale}${route ? `/${route}` : ''}`;
       let body = stripJsx(content);
       if (title && !body.startsWith('# ')) body = `# ${title}\n\n${body}`;
-      const header = [description && `> ${description}`, `Source: ${url}`].filter(Boolean).join('\n\n');
+      const header = [description && `> ${description}`, `Source: ${SITE_URL}/${page}`].filter(Boolean).join('\n\n');
 
-      const outFile = route ? path.join(outDir, `${route}.md`) : path.join(PUBLIC_DIR, `${locale}.md`);
+      const outFile = path.join(PUBLIC_DIR, `${page}.md`);
       fs.mkdirSync(path.dirname(outFile), {recursive: true});
       fs.writeFileSync(outFile, `${header}\n\n${body}\n`);
       count++;

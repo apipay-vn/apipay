@@ -8,7 +8,7 @@
 
 ### Introduction
 
-Source: https://docs.apipay.vn/en/index
+Source: https://docs.apipay.vn/en
 
 # Welcome to ApiPay
 
@@ -67,13 +67,13 @@ In [my.apipay.vn](https://my.apipay.vn), open **Integrations → Web App → API
 - `accessKey`: identifies the API key.
 - `secretKey`: the secret, used on your server only.
 
-Every request sends `Authorization: Bearer `, where `` is `base64(accessKey:secretKey)`. See [Authentication](/en/api/authentication).
+Every request sends `Authorization: Bearer <Auth>`, where `<Auth>` is `base64(accessKey:secretKey)`. See [Authentication](/en/api/authentication).
 
 ## Step 2: Get your bank account ID
 
 ```bash
 curl https://app.apipay.vn/v1/client/banks \
-  -H "Authorization: Bearer "
+  -H "Authorization: Bearer <Auth>"
 ```
 
 Take the `publicId` of the receiving account from `data.message`, e.g. `bnk_abc123`. See [Bank Management](/en/api/banks).
@@ -82,12 +82,12 @@ Take the `publicId` of the receiving account from `data.message`, e.g. `bnk_abc1
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/payment-requests \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "bankPublicId": "bnk_abc123",
     "amount": "100000",
-    "content": "ORDER-12345"
+    "content": "ORDER12345"
   }'
 ```
 
@@ -100,12 +100,14 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
     "bankCode": "MB",
     "accountNumber": "0123456789",
     "amount": "100000",
-    "content": "ORDER-12345"
+    "content": "ORDER12345"
   },
   "statusCode": 201,
   "timestamp": "2026-08-12T14:27:45.000Z"
 }
 ```
+
+Store `publicId` with your order: the webhook uses it to name the request that was paid.
 
 Send `payUrl` to the customer (email, Zalo, your website...) or show the `qrUrl` image on your own page. The customer scans the QR with their banking app to pay.
 
@@ -113,25 +115,27 @@ Selling the same price many times? Create a product and price in [Commerce](/en/
 
 ## Step 4: Receive the webhook
 
-Register a webhook URL under **Webhooks** in the dashboard. When money arrives, ApiPay sends:
+Register a webhook URL under **Webhooks** in the dashboard and tick `payment_request.completed` in the **Events** section. When the customer pays the full amount, ApiPay sends (trimmed):
 
 ```json
 {
-  "event": "transaction.in",
+  "event": "payment_request.completed",
   "data": {
-    "transactionId": "550e8400-e29b-41d4-a716-446655440000",
-    "referenceCode": "FT26081212345",
-    "amount": "100000",
-    "type": "IN",
-    "content": "ORDER-12345",
-    "transactionDate": "2026-08-12T10:30:00.000Z",
-    "bankAccountPublicId": "bnk_abc123",
-    "gateway": "970422",
-    "accountNumber": "0123456789",
-    "vaNumber": null
+    "paymentRequest": {
+      "publicId": "APIPAYJSC69C3F00A3212",
+      "amount": "100000",
+      "content": "ORDER12345",
+      "status": "COMPLETED"
+    },
+    "transaction": {
+      "transactionId": "550e8400-e29b-41d4-a716-446655440000",
+      "amount": "100000"
+    }
   }
 }
 ```
+
+`data.paymentRequest.publicId` is the `publicId` you stored in step 3, so you know which order was paid.
 
 Check the `ApiPay-Signature` header before processing: it is the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook secret.
 
@@ -140,6 +144,9 @@ import crypto from "node:crypto";
 import express from "express";
 
 const app = express();
+
+// Sandbox events count only while you run on a test key
+const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
 function isValidSignature(rawBody, signature, secret) {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
@@ -152,9 +159,9 @@ app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
     return res.status(401).json({error: "Invalid signature"});
   }
 
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
-  if (event === "transaction.in" && !sandbox) {
-    // Update the order using data.content and data.amount
+  const {event, sandbox = false, data} = JSON.parse(req.body.toString("utf8"));
+  if (event === "payment_request.completed" && sandbox === testMode) {
+    // Mark the order that stores data.paymentRequest.publicId as paid, once
   }
 
   res.status(200).json({received: true});
@@ -169,15 +176,17 @@ See [Webhooks](/en/api/webhooks#webhook-authentication) for the full payload and
 
 Run the whole flow without real money:
 
-1. Turn on **Sandbox Mode** in the dashboard, add a sandbox bank (`publicId` starts with `test_bank_`), then create a test API key (starts with `ak_test_`).
-2. Call the same API URL with the test key to create a payment request using the sandbox bank's `bankPublicId`.
-3. Simulate the customer paying, using the request's `publicId` (starts with `test_pr_`):
+1. Turn on **Sandbox Mode** in the dashboard and add a sandbox bank. Any choice links the same test bank; its `publicId` starts with `test_bank_`.
+2. Create a test API key (starts with `ak_test_`).
+3. Register a webhook with `payment_request.completed` ticked and copy its signing secret.
+4. Create a payment request with the test key and the sandbox `bankPublicId`. The API URL is the same as live.
+5. Simulate the customer paying, using the request's `publicId` (starts with `test_pr_`):
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/payment-requests/test_pr_abc123/pay
 ```
 
-Sandbox webhooks include `"sandbox": true`. Always check this flag so you never fulfill a test order. See [Sandbox & Live Test](/en/sandbox).
+The handler in step 4 marks the order paid because it runs on a test key. To go live, change four values: the access key, the secret key, the bank `publicId` and the webhook secret. The code stays the same. See [Sandbox & Live Test](/en/sandbox).
 
 ## Create a payment request in code
 
@@ -202,7 +211,7 @@ async function createPaymentRequest(bankPublicId, amount, content) {
 }
 
 async function main() {
-  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER-001");
+  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER001");
   console.log("Payment link:", payment.payUrl);
 }
 
@@ -226,7 +235,7 @@ def create_payment_request(bank_public_id: str, amount: str, content: str):
   )
   return response.json()['data']
 
-payment = create_payment_request('bnk_abc123', '100000', 'ORDER-001')
+payment = create_payment_request('bnk_abc123', '100000', 'ORDER001')
 print('Payment link:', payment['payUrl'])
 ```
 
@@ -248,7 +257,7 @@ function createPaymentRequest(string $bankPublicId, string $amount, string $cont
   return $response->json('data');
 }
 
-$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER-001');
+$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER001');
 echo 'Payment link: ' . $payment['payUrl'];
 ```
 
@@ -335,13 +344,13 @@ Through the API:
 const response = await fetch('https://app.apipay.vn/v1/client/payment-requests', {
   method: 'POST',
   headers: {
-    Authorization: 'Bearer ',
+    Authorization: 'Bearer <Auth>',
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
     bankPublicId: 'your-bank-id',
     amount: '100000',
-    content: 'ORDER-12345',
+    content: 'ORDER12345',
   }),
 });
 
@@ -521,8 +530,8 @@ Both sign webhooks with the same `ApiPay-Signature` header as live.
 Use Live Test to check your real webhook endpoint without waiting for a bank transfer. You need an active plan and at least one connected bank account.
 
 1. Open **Sandbox Mode** in the dashboard and keep the toggle on **Live Test**.
-2. Pick a bank account, enter an amount, content and the receiving webhook (every webhook that applies to that bank, or one specific webhook).
-3. Click **Create and trigger**. The result shows the payload and each webhook's response code and body.
+2. Pick a bank account and an event, enter an amount and content, then pick the receiving webhook (all active webhooks for that bank, or one).
+3. Click **Send test event**. The result shows the payload and each webhook's response code and body.
 
 ### Live Test payload
 
@@ -538,7 +547,7 @@ Same as a live payload, plus `"sandbox": true` and `"liveTest": true`. The refer
     "referenceCode": "LVT-1755298200000-A1B2C3D4",
     "amount": "50000",
     "type": "IN",
-    "content": "LIVETEST-ORDER-001",
+    "content": "LIVETESTORDER001",
     "transactionDate": "2026-08-15T10:30:00.000Z",
     "bankAccountPublicId": "bnk_abc123",
     "gateway": "970422",
@@ -548,25 +557,7 @@ Same as a live payload, plus `"sandbox": true` and `"liveTest": true`. The refer
 }
 ```
 
-Every Live Test event has `sandbox: true`, so one check is enough:
-
-```javascript
-app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
-  // Verify the signature first, see the Webhooks page
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
-
-  if (sandbox) {
-    console.log("[test] test event:", event);
-    return res.status(200).json({received: true});
-  }
-
-  if (event === "transaction.in") {
-    // Fulfill the real order
-  }
-
-  res.status(200).json({received: true});
-});
-```
+Your live server must not fulfill these events. The [sample handler](/en/api/webhooks#webhook-authentication) skips them on a live key and still returns `200`, so the test shows as delivered.
 
 You can clear your Live Test history at any time in the dashboard.
 
@@ -574,18 +565,30 @@ You can clear your Live Test history at any time in the dashboard.
 
 ## Sandbox
 
-Sandbox behaves like live, but no real money moves and your live data is never touched. No paid plan needed, just a verified account.
+Sandbox behaves like live, but no real money moves and your live data is never touched. No paid plan needed, just a verified email address.
 
 1. Open **Sandbox Mode** in the dashboard and switch the toggle to **Sandbox**. The dashboard now shows sandbox data only.
-2. Add a sandbox bank, register a sandbox webhook and create a test API key.
-3. Call the API as usual with the test key, then simulate a payment.
+2. Add a sandbox bank. Any choice links the same test bank.
+3. Create a test API key. Then register a webhook and tick `payment_request.completed` in **Events**.
+4. Call the API as usual with the test values below, then simulate a payment.
+
+Going live changes only these four values. The code stays the same.
+
+| Value | Sandbox | Live |
+| ----- | ------- | ---- |
+| `APIPAY_ACCESS_KEY` | Test key, starts with `ak_test_` | Live key |
+| `APIPAY_SECRET_KEY` | Secret of the test key | Secret of the live key |
+| `APIPAY_BANK_PUBLIC_ID` | Starts with `test_bank_` | `publicId` of your real bank |
+| `APIPAY_WEBHOOK_SECRET` | Signing secret of the sandbox webhook | Signing secret of the live webhook |
+
+Test data is easy to recognize:
 
 | Resource | How to tell |
 | -------- | ----------- |
 | Test API key | `accessKey` starts with `ak_test_` |
 | Sandbox bank | `publicId` starts with `test_bank_` |
 | Test payment request | `publicId` starts with `test_pr_` |
-| Sandbox transaction | `publicId` starts with `test_txn_` |
+| Sandbox transaction | `transactionId` starts with `test_txn_` |
 
 ### Simulate a payment
 
@@ -607,7 +610,7 @@ curl -X POST https://app.apipay.vn/v1/payment-requests/test_pr_abc123/pay
     "transaction": {
       "publicId": "test_txn_a1b2c3d4e5f6a7b8",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
+      "content": "TESTORDER001",
       "sandbox": true
     },
     "sandbox": true
@@ -621,24 +624,7 @@ You can also simulate from the dashboard: create a manual transaction on the **T
 
 ### Sandbox payload
 
-Sandbox webhooks are shorter than live payloads and carry `"sandbox": true`:
-
-```json
-{
-  "event": "transaction.in",
-  "sandbox": true,
-  "created": "2026-08-15T10:30:00.000Z",
-  "data": {
-    "publicId": "test_txn_a1b2c3d4e5f6a7b8",
-    "amount": "50000",
-    "content": "TEST-ORDER-001",
-    "type": "IN",
-    "status": "SUCCESS"
-  }
-}
-```
-
-Paying a test payment request also sends `payment_request.completed` to webhooks that chose that event. Live Test does not send it.
+Same fields as a [live payload](/en/api/webhooks), plus `"sandbox": true` and `created`. Paying a test payment request sends `transaction.in` and, to webhooks that chose it, `payment_request.completed`:
 
 ```json
 {
@@ -649,21 +635,29 @@ Paying a test payment request also sends `payment_request.completed` to webhooks
     "paymentRequest": {
       "publicId": "test_pr_a1b2c3d4e5f6a7b8",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
+      "content": "TESTORDER001",
       "title": "Order 001",
       "status": "COMPLETED",
       "completedAt": "2026-08-15T10:30:00.000Z"
     },
     "transaction": {
-      "publicId": "test_txn_a1b2c3d4e5f6a7b8",
+      "transactionId": "test_txn_a1b2c3d4e5f6a7b8",
+      "referenceCode": "txn_a1b2c3d4e5f6",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
       "type": "IN",
-      "status": "SUCCESS"
+      "content": "TESTORDER001",
+      "transactionDate": "2026-08-15T10:30:00.000Z",
+      "bankAccountPublicId": "test_bank_a1b2c3d4e5f6a7b8",
+      "gateway": "970416",
+      "accountNumber": "TEST00000",
+      "vaNumber": null,
+      "connectedAccount": null
     }
   }
 }
 ```
+
+The transaction also has `publicId` and `status`, kept for older integrations. Read `transactionId` instead, because live events do not have those two.
 
 ### Clear history and reset
 
@@ -675,7 +669,7 @@ Paying a test payment request also sends `payment_request.completed` to webhooks
 ## Tips
 
 - Use [Webhook.site](https://webhook.site) or [ngrok](https://ngrok.com) to receive webhooks on a local machine.
-- Sandbox uses the same API as live; only the API key changes.
+- Sandbox redirects are not signed. Confirm test orders with the webhook.
 
 ### Dashboard Guide
 
@@ -833,7 +827,10 @@ The [free plan](/en/subscription) supports two bank accounts. An account that is
 
 HDBank is coming soon.
 
-> **VietinBank:** Transfers into a VietinBank account arrive without their content, so they cannot be matched by transfer content.
+> **VietinBank:** Transfers into a VietinBank account arrive without their content, so they cannot be matched by transfer content. ApiPay matches by amount, and only when no other payment request for the same amount is open or has just expired.
+>
+> - VietinBank payment requests expire after 10 minutes unless you set `expiresAt`.
+> - If you often sell at the same price, turn on **Add a few VND when amounts match** in the **Payment page** settings. For example, two customers buy a 399,000đ order: the second pays 399,001đ, so each payment reaches the right order.
 
 For some banks, ApiPay issues you a virtual account (VA) number after you connect. The connect form tells you in advance if your bank uses one. Customers must then pay into that virtual account number.
 
@@ -947,7 +944,7 @@ Create links from your own system, for example right after a seller signs up. Ne
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/connect/links \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{"name": "Hoa Mai Shop", "externalRef": "cus_1024", "ttlMinutes": 60}'
 ```
@@ -1241,7 +1238,7 @@ Add these two records at your domain provider. The example uses `pay.yourdomain.
 
 | Type | Name / Host | Value |
 |------|-------------|-------|
-| TXT | `pay` | `apipay-verification=` |
+| TXT | `pay` | `apipay-verification=<TOKEN>` |
 | A | `pay` | ApiPay server IP address |
 
 - **Token**: in the domain list, open the **...** menu and choose **Copy Token**. Paste all of it, including `apipay-verification=`.
@@ -1423,7 +1420,7 @@ Create a payment request on your server, redirect the customer to `payUrl`, then
 
 - Create an API key in [**Integrations > Web App > API Keys**](https://my.apipay.vn/en/integrations/api-keys).
 - Connect at least one account in **Banks**.
-- Store `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, and `APIPAY_BANK_PUBLIC_ID` in environment variables.
+- Store `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` in environment variables.
 - Call ApiPay from your server only, never from the browser.
 
 ## Create a Payment Request
@@ -1460,7 +1457,7 @@ async function createPayment(params) {
 
 const payment = await createPayment({
   amount: "100000",
-  content: "ORDER-001",
+  content: "ORDER001",
   title: "Payment for Order #001",
   redirectUrl: "https://your-site.com/payment/result",
 });
@@ -1491,7 +1488,7 @@ def create_payment(**params) -> dict:
 
 payment = create_payment(
   amount="100000",
-  content="ORDER-001",
+  content="ORDER001",
   title="Payment for Order #001",
   redirectUrl="https://your-site.com/payment/result",
 )
@@ -1532,7 +1529,7 @@ function createPayment(array $params): array
 
 $payment = createPayment([
   'amount' => '100000',
-  'content' => 'ORDER-001',
+  'content' => 'ORDER001',
   'title' => 'Payment for Order #001',
   'redirectUrl' => 'https://your-site.com/payment/result',
 ]);
@@ -1554,16 +1551,16 @@ Store `publicId` and `redirectSecret` with your order, then redirect the custome
 
 ## Handle the Payment Result
 
-**Redirect:** after payment, the customer returns to `redirectUrl` with `data` and `signature` query parameters. Verify them with `redirectSecret` before showing a paid state. See [Payment Requests API](/en/api/payment-requests).
+**Webhook:** this is what confirms the order. Open **Webhooks** in the dashboard, register your endpoint and tick `payment_request.completed` in **Events**. When it arrives, mark the order that stores `data.paymentRequest.publicId` as paid. Every webhook carries an `ApiPay-Signature` header for you to verify. Copy the handler from [Webhooks](/en/api/webhooks#webhook-authentication).
 
-**Webhook:** open **Webhooks** in the dashboard to register an endpoint for payment notifications. Every webhook carries an `ApiPay-Signature` header for you to verify. See [Webhooks](/en/api/webhooks).
+**Redirect:** this only brings the customer back. They return to `redirectUrl` with `data` and `signature` query parameters. Verify them with `redirectSecret` before showing a paid state. Sandbox redirects are not signed, so show the order status from your database there. See [Payment Requests API](/en/api/payment-requests).
 
 ## Production Checklist
 
 - Use a unique `content` value for each order.
 - Verify redirect and webhook signatures before marking an order paid.
 - Webhooks can arrive more than once; make sure each order is updated only once.
-- Return HTTP 200 from your webhook route right away and do heavy work in the background.
+- Save the payment, then return HTTP 200 from your webhook route. Do slow work in the background.
 
 ### WooCommerce
 
@@ -2112,7 +2109,7 @@ async function main() {
       Authorization: `Bearer ${auth}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({bankPublicId: "bnk_abc123", amount: "100000", content: "ORDER-001"}),
+    body: JSON.stringify({bankPublicId: "bnk_abc123", amount: "100000", content: "ORDER001"}),
   });
   console.log(await response.json());
 }
@@ -2131,7 +2128,7 @@ auth = base64.b64encode(f'{ACCESS_KEY}:{SECRET_KEY}'.encode()).decode()
 
 response = requests.post(
   'https://app.apipay.vn/v1/client/payment-requests',
-  json={'bankPublicId': 'bnk_abc123', 'amount': '100000', 'content': 'ORDER-001'},
+  json={'bankPublicId': 'bnk_abc123', 'amount': '100000', 'content': 'ORDER001'},
   headers={'Authorization': f'Bearer {auth}'},
 )
 print(response.json())
@@ -2150,7 +2147,7 @@ $auth = base64_encode("{$accessKey}:{$secretKey}");
 $response = Http::withToken($auth)->post('https://app.apipay.vn/v1/client/payment-requests', [
   'bankPublicId' => 'bnk_abc123',
   'amount' => '100000',
-  'content' => 'ORDER-001',
+  'content' => 'ORDER001',
 ]);
 ```
 
@@ -2160,7 +2157,7 @@ AUTH=$(echo -n "your_access_key:your_secret_key" | base64 | tr -d "\n")
 curl -X POST https://app.apipay.vn/v1/client/payment-requests \
   -H "Authorization: Bearer $AUTH" \
   -H "Content-Type: application/json" \
-  -d '{"bankPublicId": "bnk_abc123", "amount": "100000", "content": "ORDER-001"}'
+  -d '{"bankPublicId": "bnk_abc123", "amount": "100000", "content": "ORDER001"}'
 ```
 
 ## Authentication errors
@@ -2187,9 +2184,9 @@ Each payment request has a payment link (`payUrl`) and a bank-transfer QR code. 
 
 1. Your server creates a payment request.
 2. Send the customer to `payUrl`, or show the `qrUrl` image on your own page.
-3. Receive the result through the `transaction.in` [webhook](/en/api/webhooks), or turn on `payment_request.completed` to be told which request was paid.
+3. Receive the result through the `payment_request.completed` [webhook](/en/api/webhooks#event-payment_requestcompleted), which names the request that was paid.
 
-Every request needs the header `Authorization: Bearer `, where `` is the base64 of `accessKey:secretKey`. See [API Authentication](/en/api/authentication). Successful responses have the shape `{"data": ..., "statusCode": ..., "timestamp": ...}`.
+Every request needs the header `Authorization: Bearer <Auth>`, where `<Auth>` is the base64 of `accessKey:secretKey`. See [API Authentication](/en/api/authentication). Successful responses have the shape `{"data": ..., "statusCode": ..., "timestamp": ...}`.
 
 ## Create a payment request
 
@@ -2202,21 +2199,21 @@ POST /v1/client/payment-requests
 | `bankPublicId`   | string | Yes      | Receiving account. Get it from the [Banks API](/en/api/banks)                                                |
 | `amount`         | string | No       | Amount in VND, max `300000000`. Omit to let the customer enter it. Do not send with `priceId`                |
 | `priceId`        | string | No       | A [Commerce](/en/api/commerce) price. The amount is taken from the price at creation time. Do not send with `amount` |
-| `content`        | string | No       | Transfer description, max 140 characters. ApiPay strips diacritics and special characters; match on the `content` in the response |
+| `content`        | string | No       | Transfer description, max 140 characters. Use letters and digits, because banks may drop other characters. ApiPay strips diacritics and special characters |
 | `title`          | string | No       | Title shown on the payment page                                                                              |
-| `expiresAt`      | string | No       | Expiry time (ISO 8601). Default 90 days                                                                      |
+| `expiresAt`      | string | No       | Expiry time (ISO 8601). Default 90 days, or 10 minutes for VietinBank                                                                      |
 | `redirectUrl`    | string | No       | Where the customer returns after paying. See [Verify the redirect](#verify-the-redirect)                     |
 | `customDomainId` | string | No       | Show the payment page on your [custom domain](/en/custom-domains)                                            |
 | `customer`       | object | No       | Buyer details when creating from `priceId`: `name`, `email`, `taxCode`, `address`                            |
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/payment-requests \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "bankPublicId": "bnk_abc123",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "title": "Order 12345",
     "redirectUrl": "https://your-domain.com/payment/result"
   }'
@@ -2232,7 +2229,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
     "accountNumber": "0123456789",
     "accountName": "NGUYEN VAN A",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "expiresAt": "2026-11-10T10:00:00.000Z",
     "createdAt": "2026-08-12T10:00:00.000Z",
     "redirectSecret": "a1b2c3d4e5f6..."
@@ -2242,7 +2239,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
 }
 ```
 
-Store `redirectSecret` on your server to [verify the redirect](#verify-the-redirect).
+Store `publicId` with your order: the webhook uses it to name the paid request. Store `redirectSecret` on your server to [verify the redirect](#verify-the-redirect).
 
 ## Get a payment request
 
@@ -2261,7 +2258,7 @@ GET /v1/client/payment-requests/:publicId
     "accountNumber": "0123456789",
     "accountName": "NGUYEN VAN A",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "title": "Order 12345",
     "redirectUrl": "https://your-domain.com/payment/result",
     "expiresAt": "2026-11-10T10:00:00.000Z",
@@ -2298,7 +2295,7 @@ GET /v1/client/payment-requests
 
 ```bash
 curl -G https://app.apipay.vn/v1/client/payment-requests \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   --data-urlencode "status=COMPLETED" \
   --data-urlencode "dateFrom=2026-08-01"
 ```
@@ -2386,7 +2383,7 @@ https://your-domain.com/payment/result?data=<base64url>&signature=<hmac>
   "status": "success",
   "transactionId": "550e8400-e29b-41d4-a716-446655440000",
   "amount": "100000",
-  "content": "ORDER-12345",
+  "content": "ORDER12345",
   "timestamp": 1755000000000
 }
 ```
@@ -2516,7 +2513,7 @@ POST /v1/client/commerce/products
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/commerce/products \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Pro plan",
@@ -2588,7 +2585,7 @@ Send `multipart/form-data` with `file` (PNG, JPEG or WebP) and `kind=commerce_pr
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/media \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -F "kind=commerce_product" \
   -F "file=@product.png"
 ```
@@ -2611,7 +2608,7 @@ POST /v1/client/commerce/prices
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/commerce/prices \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "productId": "cml8x1abc0000prod0000000",
@@ -2625,7 +2622,7 @@ If the product has no default price yet, this price becomes the default. Find a 
 
 ```bash
 curl "https://app.apipay.vn/v1/client/commerce/prices?lookupKey=pro-monthly" \
-  -H "Authorization: Bearer "
+  -H "Authorization: Bearer <Auth>"
 ```
 
 ## Update a price
@@ -2659,7 +2656,7 @@ Send `priceId` instead of `amount` (never both). The amount comes from the price
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/payment-requests \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "bankPublicId": "bnk_abc123",
@@ -2730,7 +2727,7 @@ Creates a VietQR payment request and emails the link to the customer. Once they 
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/commerce/invoices/send \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "cml8x1abc0000cust000000",
@@ -2781,7 +2778,7 @@ Integration takes 3 steps:
 
 1. Register a webhook URL and store its `secret`.
 2. Verify the `ApiPay-Signature` header on every request.
-3. Return a `2xx` status, then update the order.
+3. Save the payment, then return a `2xx` status.
 
 ## Register a webhook
 
@@ -2802,7 +2799,7 @@ POST /v1/client/webhooks
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/webhooks \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{"webhookUrl": "https://your-domain.com/webhooks/apipay"}'
 ```
@@ -2848,7 +2845,7 @@ By API, send `events` when you create or update a webhook:
 
 ```bash
 curl -X PATCH https://app.apipay.vn/v1/client/webhooks/wh_abc123 \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{"events": ["transaction.in", "payment_request.completed"]}'
 ```
@@ -2865,7 +2862,7 @@ ApiPay sends this event when money arrives in your account.
     "referenceCode": "FT26081212345",
     "amount": "100000",
     "type": "IN",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "transactionDate": "2026-08-12T10:30:00.000Z",
     "bankAccountPublicId": "bnk_abc123",
     "gateway": "970422",
@@ -2891,7 +2888,14 @@ ApiPay sends this event when money arrives in your account.
 | `data.vaNumber`            | string \| null | Virtual account number, if any                              |
 | `data.connectedAccount`    | object \| null | Customer who linked this bank through [ApiPay Connect](/en/connect): `id` and your `externalRef`. `null` for your own banks |
 
-Match the order by `amount` and `content`. Banks may add text before or after the description, so check whether `data.content` **contains** the content of your [payment request](/en/api/payment-requests), case-insensitively.
+Do you sell with [payment requests](/en/api/payment-requests)? Use [`payment_request.completed`](#event-payment_requestcompleted) instead: it names the paid request, so there is nothing to match.
+
+Otherwise match the order by `amount` and `content`. Banks add text around the description, so look for your order code inside `data.content`, ignoring upper and lower case. Make sure no digit follows the code: `ORDER1234` is also inside `ORDER12345`, and the wrong order would be marked paid.
+
+```javascript
+// orderCode has letters and digits only, because banks may drop other characters
+const isForOrder = new RegExp(`${orderCode}(?!\\d)`, "i").test(data.content || "");
+```
 
 ## Event `payment_request.completed`
 
@@ -2906,7 +2910,7 @@ Example: your shop creates a payment request for order 12345 and the customer pa
     "paymentRequest": {
       "publicId": "APIPAYJSCAF9H23M74K",
       "amount": "100000",
-      "content": "ORDER-12345",
+      "content": "ORDER12345",
       "title": "Order 12345",
       "status": "COMPLETED",
       "completedAt": "2026-08-12T10:30:02.000Z"
@@ -2916,7 +2920,7 @@ Example: your shop creates a payment request for order 12345 and the customer pa
       "referenceCode": "FT26081212345",
       "amount": "100000",
       "type": "IN",
-      "content": "ORDER-12345",
+      "content": "ORDER12345",
       "transactionDate": "2026-08-12T10:30:00.000Z",
       "bankAccountPublicId": "bnk_abc123",
       "gateway": "970422",
@@ -2939,18 +2943,24 @@ Example: your shop creates a payment request for order 12345 and the customer pa
 | `data.transaction`              | object         | The transfer that paid it. Same fields as `data` in `transaction.in` |
 
 - Off by default. Turn it on in [Choose events](#choose-events).
+- Sent when the transfer covers the full amount before the request expires. A short or late transfer sends `transaction.in` only.
 - Sent separately from `transaction.in`, in no fixed order. Both carry the same `transactionId`, so fulfill the order from one of them only.
-- In the sandbox it is sent when you pay a test payment request. Live Test does not send it.
+- In the sandbox it is sent when you pay a test payment request. In Live Test, pick it under **Event**.
 
 ## Webhook authentication
 
-Every request carries an `ApiPay-Signature` header: the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook `secret`. Compute it over the raw body you received, not over re-serialized JSON.
+Every request carries an `ApiPay-Signature` header: the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook `secret`. Compute it over the raw body you received, not over re-serialized JSON. To see the secret again, open the webhook in the dashboard and copy its **Signing Secret**.
+
+The sample also compares `sandbox` with the key your server runs on. Test orders complete in the sandbox, and test events never touch live orders.
 
 ```javascript
 const crypto = require("crypto");
 const express = require("express");
 
 const app = express();
+
+// Sandbox events count only while you run on a test key
+const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
 function isValidSignature(rawBody, signature, secret) {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
@@ -2963,10 +2973,10 @@ app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
     return res.status(401).json({error: "Invalid signature"});
   }
 
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
+  const {event, sandbox = false, data} = JSON.parse(req.body.toString("utf8"));
 
-  if (event === "transaction.in" && !sandbox) {
-    // Update the order using data.content and data.amount
+  if (event === "payment_request.completed" && sandbox === testMode) {
+    // Mark the order that stores data.paymentRequest.publicId as paid, once
   }
 
   res.status(200).json({received: true});
@@ -2983,6 +2993,9 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
+# Sandbox events count only while you run on a test key
+TEST_MODE = os.environ.get("APIPAY_ACCESS_KEY", "").startswith("ak_test_")
+
 def is_valid_signature(raw_body: bytes, signature: str, secret: str) -> bool:
     expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature or "")
@@ -2994,8 +3007,8 @@ def apipay_webhook():
         return {"error": "Invalid signature"}, 401
 
     payload = json.loads(raw_body)
-    if payload["event"] == "transaction.in" and not payload.get("sandbox"):
-        pass  # Update the order using payload["data"]["content"] and ["amount"]
+    if payload["event"] == "payment_request.completed" and payload.get("sandbox", False) == TEST_MODE:
+        pass  # Mark the order that stores payload["data"]["paymentRequest"]["publicId"] as paid, once
 
     return {"received": True}, 200
 ```
@@ -3014,8 +3027,11 @@ if (!hash_equals($expected, $signature)) {
 
 $payload = json_decode($rawBody, true);
 
-if ($payload['event'] === 'transaction.in' && empty($payload['sandbox'])) {
-  // Update the order using $payload['data']['content'] and ['amount']
+// Sandbox events count only while you run on a test key
+$testMode = strpos((string) getenv('APIPAY_ACCESS_KEY'), 'ak_test_') === 0;
+
+if ($payload['event'] === 'payment_request.completed' && ($payload['sandbox'] ?? false) === $testMode) {
+  // Mark the order that stores $payload['data']['paymentRequest']['publicId'] as paid, once
 }
 
 http_response_code(200);
@@ -3030,7 +3046,7 @@ An event can arrive more than once, so process each event name and transaction I
 
 ## Sandbox webhooks
 
-With test keys (`ak_test_*`), the payload includes `"sandbox": true`. Do not fulfill orders for these events. See [Sandbox & Live Test](/en/sandbox).
+Sandbox events have the same fields as live ones, plus `"sandbox": true`. Live Test events carry the same flag. Your live server must ignore both, as the sample above does. See [Sandbox & Live Test](/en/sandbox).
 
 ## Delivery history
 
@@ -3058,9 +3074,9 @@ Use [Webhook.site](https://webhook.site) to inspect real requests: create a temp
 ## Checklist
 
 - Always verify the signature before processing.
-- Return `2xx` right away; do heavy work in the background.
+- Save the payment first, then return `2xx`. Send emails and do other slow work in the background.
 - Process each event and `transactionId` pair only once.
-- Ignore events with `sandbox: true` when fulfilling orders.
+- On your live server, ignore events with `sandbox: true`.
 
 ### Bank Management
 
@@ -3135,7 +3151,7 @@ POST /v1/client/banks
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/banks \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{
     "bankBin": "970422",
@@ -3189,7 +3205,7 @@ POST /v1/client/banks/confirm-otp
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/client/banks/confirm-otp \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{"bankBin": "970422", "accountNumber": "0123456789", "otpNumber": "123456"}'
 ```
@@ -3220,7 +3236,7 @@ GET /v1/client/banks
 
 ```bash
 curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
-  -H "Authorization: Bearer "
+  -H "Authorization: Bearer <Auth>"
 ```
 
 ```json
@@ -3359,7 +3375,7 @@ Source: https://docs.apipay.vn/en/api/metrics
 
 # Metrics API
 
-Look up received transactions and summary figures. Every request needs the header `Authorization: Bearer ` (see [API Authentication](/en/api/authentication)).
+Look up received transactions and summary figures. Every request needs the header `Authorization: Bearer <Auth>` (see [API Authentication](/en/api/authentication)).
 
 ## Time filters
 
@@ -3392,9 +3408,9 @@ In addition to the time filters:
 
 ```bash
 curl -G https://app.apipay.vn/v1/client/metrics/transactions \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   --data-urlencode "period=today" \
-  --data-urlencode "search=ORDER-12345"
+  --data-urlencode "search=ORDER12345"
 ```
 
 ```json
@@ -3405,7 +3421,7 @@ curl -G https://app.apipay.vn/v1/client/metrics/transactions \
         "id": "550e8400-e29b-41d4-a716-446655440000",
         "amount": "100000",
         "type": "IN",
-        "content": "ORDER-12345",
+        "content": "ORDER12345",
         "referenceCode": "FT26081212345",
         "transactionDate": "2026-08-12T10:30:00.000Z",
         "status": "SUCCESS",
@@ -3446,7 +3462,7 @@ GET /v1/client/metrics/overview
 
 ```bash
 curl -G https://app.apipay.vn/v1/client/metrics/overview \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   --data-urlencode "period=this_month"
 ```
 
@@ -3495,11 +3511,11 @@ The amount is taken from your wallet balance. Top up with the top-up button next
 
 ## Through the API
 
-Send the `Authorization: Bearer ` header (see [Authentication](/en/api/authentication)).
+Send the `Authorization: Bearer <Auth>` header (see [Authentication](/en/api/authentication)).
 
 ```bash
 curl https://app.apipay.vn/v1/client/account-lookup \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{"bankCode": "MB", "accountNumber": "0123456789"}'
 ```
@@ -3571,11 +3587,11 @@ The amount is taken from your wallet balance. Top up with the top-up button next
 
 ## Through the API
 
-Send the `Authorization: Bearer ` header (see [Authentication](/en/api/authentication)).
+Send the `Authorization: Bearer <Auth>` header (see [Authentication](/en/api/authentication)).
 
 ```bash
 curl https://app.apipay.vn/v1/client/tax-lookup \
-  -H "Authorization: Bearer " \
+  -H "Authorization: Bearer <Auth>" \
   -H "Content-Type: application/json" \
   -d '{"taxCode": "0319497153"}'
 ```

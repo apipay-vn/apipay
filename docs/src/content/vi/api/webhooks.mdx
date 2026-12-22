@@ -11,7 +11,7 @@ Tích hợp gồm 3 bước:
 
 1. Đăng ký URL nhận webhook và lưu `secret`.
 2. Kiểm tra header `ApiPay-Signature` trên mỗi request.
-3. Trả mã `2xx`, rồi cập nhật đơn hàng.
+3. Lưu khoản thanh toán, rồi trả mã `2xx`.
 
 ## Đăng ký webhook
 
@@ -95,7 +95,7 @@ ApiPay gửi sự kiện này khi có tiền vào tài khoản.
     "referenceCode": "FT26081212345",
     "amount": "100000",
     "type": "IN",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "transactionDate": "2026-08-12T10:30:00.000Z",
     "bankAccountPublicId": "bnk_abc123",
     "gateway": "970422",
@@ -121,7 +121,14 @@ ApiPay gửi sự kiện này khi có tiền vào tài khoản.
 | `data.vaNumber`            | string \| null | Số tài khoản ảo, nếu có                                     |
 | `data.connectedAccount`    | object \| null | Khách hàng đã liên kết ngân hàng này qua [ApiPay Connect](/vi/connect): `id` và `externalRef` của bạn. `null` với ngân hàng của chính bạn |
 
-Đối chiếu đơn hàng theo `amount` và `content`. Ngân hàng có thể thêm ký tự vào trước hoặc sau nội dung, nên hãy kiểm tra `data.content` có **chứa** nội dung của [yêu cầu thanh toán](/vi/api/payment-requests) hay không, không phân biệt hoa thường.
+Bạn bán hàng bằng [yêu cầu thanh toán](/vi/api/payment-requests)? Hãy dùng [`payment_request.completed`](#sự-kiện-payment_requestcompleted): sự kiện này cho biết yêu cầu nào đã được thanh toán, bạn không phải đối chiếu gì.
+
+Nếu không, đối chiếu đơn hàng theo `amount` và `content`. Ngân hàng thường thêm chữ quanh nội dung, nên hãy tìm mã đơn bên trong `data.content`, không phân biệt hoa thường. Ngay sau mã đơn không được là chữ số: `ORDER1234` cũng nằm trong `ORDER12345`, và đơn sai sẽ bị đánh dấu đã thanh toán.
+
+```javascript
+// orderCode chỉ gồm chữ và số, vì ngân hàng có thể bỏ các ký tự khác
+const isForOrder = new RegExp(`${orderCode}(?!\\d)`, "i").test(data.content || "");
+```
 
 ## Sự kiện `payment_request.completed`
 
@@ -136,7 +143,7 @@ Ví dụ: cửa hàng tạo yêu cầu thanh toán cho đơn 12345 và khách th
     "paymentRequest": {
       "publicId": "APIPAYJSCAF9H23M74K",
       "amount": "100000",
-      "content": "ORDER-12345",
+      "content": "ORDER12345",
       "title": "Đơn hàng 12345",
       "status": "COMPLETED",
       "completedAt": "2026-08-12T10:30:02.000Z"
@@ -146,7 +153,7 @@ Ví dụ: cửa hàng tạo yêu cầu thanh toán cho đơn 12345 và khách th
       "referenceCode": "FT26081212345",
       "amount": "100000",
       "type": "IN",
-      "content": "ORDER-12345",
+      "content": "ORDER12345",
       "transactionDate": "2026-08-12T10:30:00.000Z",
       "bankAccountPublicId": "bnk_abc123",
       "gateway": "970422",
@@ -169,12 +176,15 @@ Ví dụ: cửa hàng tạo yêu cầu thanh toán cho đơn 12345 và khách th
 | `data.transaction`              | object         | Giao dịch đã thanh toán. Cùng các trường với `data` của `transaction.in` |
 
 - Mặc định tắt. Bật ở mục [Chọn sự kiện](#chọn-sự-kiện).
+- Được gửi khi khách chuyển đủ số tiền trước lúc yêu cầu hết hạn. Chuyển thiếu hoặc chuyển trễ thì chỉ có `transaction.in`.
 - Gửi riêng với `transaction.in`, không theo thứ tự cố định. Cả hai có cùng `transactionId`, nên chỉ giao hàng theo một trong hai.
-- Trong sandbox, sự kiện này được gửi khi bạn thanh toán thử một yêu cầu thanh toán. Live Test không gửi sự kiện này.
+- Trong sandbox, sự kiện này được gửi khi bạn thanh toán thử một yêu cầu thanh toán. Trong Live Test, chọn sự kiện này ở ô **Sự kiện**.
 
 ## Xác thực webhook
 
-Mỗi request có header `ApiPay-Signature`: chữ ký HMAC-SHA256 (hex) của **body gốc**, ký bằng `secret` của webhook. Tính chữ ký trên body thô nhận được, không trên JSON đã parse lại.
+Mỗi request có header `ApiPay-Signature`: chữ ký HMAC-SHA256 (hex) của **body gốc**, ký bằng `secret` của webhook. Tính chữ ký trên body thô nhận được, không trên JSON đã parse lại. Để xem lại secret, mở webhook trong dashboard và sao chép **Signing Secret**.
+
+Ví dụ dưới đây còn so `sandbox` với khóa mà server đang dùng. Đơn thử nghiệm hoàn tất được trong sandbox, còn sự kiện thử không bao giờ chạm tới đơn thật.
 
 <CodeTabs>
 ```javascript
@@ -182,6 +192,9 @@ const crypto = require("crypto");
 const express = require("express");
 
 const app = express();
+
+// Chỉ tính sự kiện sandbox khi đang chạy bằng khóa thử nghiệm
+const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
 function isValidSignature(rawBody, signature, secret) {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
@@ -194,10 +207,10 @@ app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
     return res.status(401).json({error: "Invalid signature"});
   }
 
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
+  const {event, sandbox = false, data} = JSON.parse(req.body.toString("utf8"));
 
-  if (event === "transaction.in" && !sandbox) {
-    // Cập nhật đơn hàng theo data.content và data.amount
+  if (event === "payment_request.completed" && sandbox === testMode) {
+    // Đánh dấu đơn đang lưu data.paymentRequest.publicId là đã thanh toán, chỉ một lần
   }
 
   res.status(200).json({received: true});
@@ -214,6 +227,9 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
+# Chỉ tính sự kiện sandbox khi đang chạy bằng khóa thử nghiệm
+TEST_MODE = os.environ.get("APIPAY_ACCESS_KEY", "").startswith("ak_test_")
+
 
 def is_valid_signature(raw_body: bytes, signature: str, secret: str) -> bool:
     expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
@@ -227,8 +243,8 @@ def apipay_webhook():
         return {"error": "Invalid signature"}, 401
 
     payload = json.loads(raw_body)
-    if payload["event"] == "transaction.in" and not payload.get("sandbox"):
-        pass  # Cập nhật đơn hàng theo payload["data"]["content"] và ["amount"]
+    if payload["event"] == "payment_request.completed" and payload.get("sandbox", False) == TEST_MODE:
+        pass  # Đánh dấu đơn đang lưu payload["data"]["paymentRequest"]["publicId"] là đã thanh toán, chỉ một lần
 
     return {"received": True}, 200
 ```
@@ -247,8 +263,11 @@ if (!hash_equals($expected, $signature)) {
 
 $payload = json_decode($rawBody, true);
 
-if ($payload['event'] === 'transaction.in' && empty($payload['sandbox'])) {
-  // Cập nhật đơn hàng theo $payload['data']['content'] và ['amount']
+// Chỉ tính sự kiện sandbox khi đang chạy bằng khóa thử nghiệm
+$testMode = strpos((string) getenv('APIPAY_ACCESS_KEY'), 'ak_test_') === 0;
+
+if ($payload['event'] === 'payment_request.completed' && ($payload['sandbox'] ?? false) === $testMode) {
+  // Đánh dấu đơn đang lưu $payload['data']['paymentRequest']['publicId'] là đã thanh toán, chỉ một lần
 }
 
 http_response_code(200);
@@ -264,7 +283,7 @@ Một sự kiện có thể đến nhiều lần, nên chỉ xử lý mỗi cặ
 
 ## Webhook sandbox
 
-Khi dùng khóa thử nghiệm (`ak_test_*`), payload có thêm `"sandbox": true`. Không giao hàng cho các sự kiện này. Xem [Sandbox & Live Test](/vi/sandbox).
+Sự kiện sandbox có cùng các trường với sự kiện thật, thêm `"sandbox": true`. Sự kiện Live Test cũng có cờ này. Server chạy thật phải bỏ qua cả hai, như ví dụ ở trên. Xem [Sandbox & Live Test](/vi/sandbox).
 
 ## Lịch sử gửi
 
@@ -292,6 +311,6 @@ Dùng [Webhook.site](https://webhook.site) để xem request thật: tạo URL t
 ## Lưu ý
 
 - Luôn kiểm tra chữ ký trước khi xử lý.
-- Trả `2xx` ngay, để việc nặng chạy nền.
+- Lưu khoản thanh toán trước, rồi trả `2xx`. Gửi email và các việc chậm khác thì chạy nền.
 - Chỉ xử lý mỗi cặp sự kiện và `transactionId` một lần.
-- Bỏ qua sự kiện có `sandbox: true` khi giao hàng.
+- Trên server chạy thật, bỏ qua sự kiện có `sandbox: true`.

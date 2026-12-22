@@ -9,7 +9,7 @@ Mỗi yêu cầu thanh toán có một link thanh toán (`payUrl`) và mã QR ch
 
 1. Server của bạn tạo yêu cầu thanh toán.
 2. Chuyển khách đến `payUrl`, hoặc hiển thị ảnh `qrUrl` trên trang của bạn.
-3. Nhận kết quả qua [webhook](/vi/api/webhooks) `transaction.in`, hoặc bật `payment_request.completed` để biết yêu cầu nào đã được thanh toán.
+3. Nhận kết quả qua [webhook](/vi/api/webhooks#sự-kiện-payment_requestcompleted) `payment_request.completed`, cho biết yêu cầu nào đã được thanh toán.
 
 Mọi request cần header `Authorization: Bearer <Auth>`, trong đó `<Auth>` là base64 của `accessKey:secretKey`. Xem [Xác thực API](/vi/api/authentication). Response thành công có dạng `{"data": ..., "statusCode": ..., "timestamp": ...}`.
 
@@ -24,7 +24,7 @@ POST /v1/client/payment-requests
 | `bankPublicId`   | string | Có       | Tài khoản nhận tiền. Lấy từ [Banks API](/vi/api/banks)                                                       |
 | `amount`         | string | Không    | Số tiền VND, tối đa `300000000`. Bỏ trống để khách tự nhập. Không gửi cùng `priceId`                          |
 | `priceId`        | string | Không    | Mức giá [Commerce](/vi/api/commerce). Số tiền lấy theo mức giá tại thời điểm tạo. Không gửi cùng `amount`     |
-| `content`        | string | Không    | Nội dung chuyển khoản, tối đa 140 ký tự. ApiPay bỏ dấu và ký tự đặc biệt; dùng `content` trong response để đối chiếu |
+| `content`        | string | Không    | Nội dung chuyển khoản, tối đa 140 ký tự. Chỉ nên dùng chữ và số, vì ngân hàng có thể bỏ các ký tự khác. ApiPay bỏ dấu và ký tự đặc biệt |
 | `title`          | string | Không    | Tiêu đề hiển thị trên trang thanh toán                                                                       |
 | `expiresAt`      | string | Không    | Thời điểm hết hạn (ISO 8601). Mặc định 90 ngày, riêng VietinBank là 10 phút                                                               |
 | `redirectUrl`    | string | Không    | URL đưa khách về sau khi thanh toán. Xem [Xác minh redirect](#xác-minh-redirect)                              |
@@ -38,7 +38,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
   -d '{
     "bankPublicId": "bnk_abc123",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "title": "Đơn hàng 12345",
     "redirectUrl": "https://your-domain.com/payment/result"
   }'
@@ -54,7 +54,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
     "accountNumber": "0123456789",
     "accountName": "NGUYEN VAN A",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "expiresAt": "2026-11-10T10:00:00.000Z",
     "createdAt": "2026-08-12T10:00:00.000Z",
     "redirectSecret": "a1b2c3d4e5f6..."
@@ -64,7 +64,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
 }
 ```
 
-Lưu `redirectSecret` ở server để [xác minh redirect](#xác-minh-redirect).
+Lưu `publicId` cùng đơn hàng: webhook dùng mã này để báo yêu cầu nào đã được thanh toán. Lưu `redirectSecret` ở server để [xác minh redirect](#xác-minh-redirect).
 
 ## Xem yêu cầu thanh toán
 
@@ -83,7 +83,7 @@ GET /v1/client/payment-requests/:publicId
     "accountNumber": "0123456789",
     "accountName": "NGUYEN VAN A",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "title": "Đơn hàng 12345",
     "redirectUrl": "https://your-domain.com/payment/result",
     "expiresAt": "2026-11-10T10:00:00.000Z",
@@ -208,7 +208,7 @@ https://your-domain.com/payment/result?data=<base64url>&signature=<hmac>
   "status": "success",
   "transactionId": "550e8400-e29b-41d4-a716-446655440000",
   "amount": "100000",
-  "content": "ORDER-12345",
+  "content": "ORDER12345",
   "timestamp": 1755000000000
 }
 ```

@@ -34,7 +34,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
   -d '{
     "bankPublicId": "bnk_abc123",
     "amount": "100000",
-    "content": "ORDER-12345"
+    "content": "ORDER12345"
   }'
 ```
 
@@ -47,12 +47,14 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
     "bankCode": "MB",
     "accountNumber": "0123456789",
     "amount": "100000",
-    "content": "ORDER-12345"
+    "content": "ORDER12345"
   },
   "statusCode": 201,
   "timestamp": "2026-08-12T14:27:45.000Z"
 }
 ```
+
+Store `publicId` with your order: the webhook uses it to name the request that was paid.
 
 Send `payUrl` to the customer (email, Zalo, your website...) or show the `qrUrl` image on your own page. The customer scans the QR with their banking app to pay.
 
@@ -60,25 +62,27 @@ Selling the same price many times? Create a product and price in [Commerce](/en/
 
 ## Step 4: Receive the webhook
 
-Register a webhook URL under **Webhooks** in the dashboard. When money arrives, ApiPay sends:
+Register a webhook URL under **Webhooks** in the dashboard and tick `payment_request.completed` in the **Events** section. When the customer pays the full amount, ApiPay sends (trimmed):
 
 ```json
 {
-  "event": "transaction.in",
+  "event": "payment_request.completed",
   "data": {
-    "transactionId": "550e8400-e29b-41d4-a716-446655440000",
-    "referenceCode": "FT26081212345",
-    "amount": "100000",
-    "type": "IN",
-    "content": "ORDER-12345",
-    "transactionDate": "2026-08-12T10:30:00.000Z",
-    "bankAccountPublicId": "bnk_abc123",
-    "gateway": "970422",
-    "accountNumber": "0123456789",
-    "vaNumber": null
+    "paymentRequest": {
+      "publicId": "APIPAYJSC69C3F00A3212",
+      "amount": "100000",
+      "content": "ORDER12345",
+      "status": "COMPLETED"
+    },
+    "transaction": {
+      "transactionId": "550e8400-e29b-41d4-a716-446655440000",
+      "amount": "100000"
+    }
   }
 }
 ```
+
+`data.paymentRequest.publicId` is the `publicId` you stored in step 3, so you know which order was paid.
 
 Check the `ApiPay-Signature` header before processing: it is the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook secret.
 
@@ -87,6 +91,9 @@ import crypto from "node:crypto";
 import express from "express";
 
 const app = express();
+
+// Sandbox events count only while you run on a test key
+const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
 function isValidSignature(rawBody, signature, secret) {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
@@ -99,9 +106,9 @@ app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
     return res.status(401).json({error: "Invalid signature"});
   }
 
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
-  if (event === "transaction.in" && !sandbox) {
-    // Update the order using data.content and data.amount
+  const {event, sandbox = false, data} = JSON.parse(req.body.toString("utf8"));
+  if (event === "payment_request.completed" && sandbox === testMode) {
+    // Mark the order that stores data.paymentRequest.publicId as paid, once
   }
 
   res.status(200).json({received: true});
@@ -116,15 +123,17 @@ See [Webhooks](/en/api/webhooks#webhook-authentication) for the full payload and
 
 Run the whole flow without real money:
 
-1. Turn on **Sandbox Mode** in the dashboard, add a sandbox bank (`publicId` starts with `test_bank_`), then create a test API key (starts with `ak_test_`).
-2. Call the same API URL with the test key to create a payment request using the sandbox bank's `bankPublicId`.
-3. Simulate the customer paying, using the request's `publicId` (starts with `test_pr_`):
+1. Turn on **Sandbox Mode** in the dashboard and add a sandbox bank. Any choice links the same test bank; its `publicId` starts with `test_bank_`.
+2. Create a test API key (starts with `ak_test_`).
+3. Register a webhook with `payment_request.completed` ticked and copy its signing secret.
+4. Create a payment request with the test key and the sandbox `bankPublicId`. The API URL is the same as live.
+5. Simulate the customer paying, using the request's `publicId` (starts with `test_pr_`):
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/payment-requests/test_pr_abc123/pay
 ```
 
-Sandbox webhooks include `"sandbox": true`. Always check this flag so you never fulfill a test order. See [Sandbox & Live Test](/en/sandbox).
+The handler in step 4 marks the order paid because it runs on a test key. To go live, change four values: the access key, the secret key, the bank `publicId` and the webhook secret. The code stays the same. See [Sandbox & Live Test](/en/sandbox).
 
 ## Create a payment request in code
 
@@ -150,7 +159,7 @@ async function createPaymentRequest(bankPublicId, amount, content) {
 }
 
 async function main() {
-  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER-001");
+  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER001");
   console.log("Payment link:", payment.payUrl);
 }
 
@@ -176,7 +185,7 @@ def create_payment_request(bank_public_id: str, amount: str, content: str):
   return response.json()['data']
 
 
-payment = create_payment_request('bnk_abc123', '100000', 'ORDER-001')
+payment = create_payment_request('bnk_abc123', '100000', 'ORDER001')
 print('Payment link:', payment['payUrl'])
 ```
 
@@ -198,7 +207,7 @@ function createPaymentRequest(string $bankPublicId, string $amount, string $cont
   return $response->json('data');
 }
 
-$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER-001');
+$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER001');
 echo 'Payment link: ' . $payment['payUrl'];
 ```
 </CodeTabs>

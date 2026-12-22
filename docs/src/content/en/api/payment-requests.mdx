@@ -9,7 +9,7 @@ Each payment request has a payment link (`payUrl`) and a bank-transfer QR code. 
 
 1. Your server creates a payment request.
 2. Send the customer to `payUrl`, or show the `qrUrl` image on your own page.
-3. Receive the result through the `transaction.in` [webhook](/en/api/webhooks), or turn on `payment_request.completed` to be told which request was paid.
+3. Receive the result through the `payment_request.completed` [webhook](/en/api/webhooks#event-payment_requestcompleted), which names the request that was paid.
 
 Every request needs the header `Authorization: Bearer <Auth>`, where `<Auth>` is the base64 of `accessKey:secretKey`. See [API Authentication](/en/api/authentication). Successful responses have the shape `{"data": ..., "statusCode": ..., "timestamp": ...}`.
 
@@ -24,7 +24,7 @@ POST /v1/client/payment-requests
 | `bankPublicId`   | string | Yes      | Receiving account. Get it from the [Banks API](/en/api/banks)                                                |
 | `amount`         | string | No       | Amount in VND, max `300000000`. Omit to let the customer enter it. Do not send with `priceId`                |
 | `priceId`        | string | No       | A [Commerce](/en/api/commerce) price. The amount is taken from the price at creation time. Do not send with `amount` |
-| `content`        | string | No       | Transfer description, max 140 characters. ApiPay strips diacritics and special characters; match on the `content` in the response |
+| `content`        | string | No       | Transfer description, max 140 characters. Use letters and digits, because banks may drop other characters. ApiPay strips diacritics and special characters |
 | `title`          | string | No       | Title shown on the payment page                                                                              |
 | `expiresAt`      | string | No       | Expiry time (ISO 8601). Default 90 days, or 10 minutes for VietinBank                                                                      |
 | `redirectUrl`    | string | No       | Where the customer returns after paying. See [Verify the redirect](#verify-the-redirect)                     |
@@ -38,7 +38,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
   -d '{
     "bankPublicId": "bnk_abc123",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "title": "Order 12345",
     "redirectUrl": "https://your-domain.com/payment/result"
   }'
@@ -54,7 +54,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
     "accountNumber": "0123456789",
     "accountName": "NGUYEN VAN A",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "expiresAt": "2026-11-10T10:00:00.000Z",
     "createdAt": "2026-08-12T10:00:00.000Z",
     "redirectSecret": "a1b2c3d4e5f6..."
@@ -64,7 +64,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
 }
 ```
 
-Store `redirectSecret` on your server to [verify the redirect](#verify-the-redirect).
+Store `publicId` with your order: the webhook uses it to name the paid request. Store `redirectSecret` on your server to [verify the redirect](#verify-the-redirect).
 
 ## Get a payment request
 
@@ -83,7 +83,7 @@ GET /v1/client/payment-requests/:publicId
     "accountNumber": "0123456789",
     "accountName": "NGUYEN VAN A",
     "amount": "100000",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "title": "Order 12345",
     "redirectUrl": "https://your-domain.com/payment/result",
     "expiresAt": "2026-11-10T10:00:00.000Z",
@@ -208,7 +208,7 @@ https://your-domain.com/payment/result?data=<base64url>&signature=<hmac>
   "status": "success",
   "transactionId": "550e8400-e29b-41d4-a716-446655440000",
   "amount": "100000",
-  "content": "ORDER-12345",
+  "content": "ORDER12345",
   "timestamp": 1755000000000
 }
 ```

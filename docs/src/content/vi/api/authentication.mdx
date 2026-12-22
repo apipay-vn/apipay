@@ -43,7 +43,7 @@ async function main() {
       Authorization: `Bearer ${auth}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({bankPublicId: "bnk_abc123", amount: "100000", content: "ORDER-001"}),
+    body: JSON.stringify({bankPublicId: "bnk_abc123", amount: "100000", content: "ORDER001"}),
   });
   console.log(await response.json());
 }
@@ -62,7 +62,7 @@ auth = base64.b64encode(f'{ACCESS_KEY}:{SECRET_KEY}'.encode()).decode()
 
 response = requests.post(
   'https://app.apipay.vn/v1/client/payment-requests',
-  json={'bankPublicId': 'bnk_abc123', 'amount': '100000', 'content': 'ORDER-001'},
+  json={'bankPublicId': 'bnk_abc123', 'amount': '100000', 'content': 'ORDER001'},
   headers={'Authorization': f'Bearer {auth}'},
 )
 print(response.json())
@@ -81,7 +81,7 @@ $auth = base64_encode("{$accessKey}:{$secretKey}");
 $response = Http::withToken($auth)->post('https://app.apipay.vn/v1/client/payment-requests', [
   'bankPublicId' => 'bnk_abc123',
   'amount' => '100000',
-  'content' => 'ORDER-001',
+  'content' => 'ORDER001',
 ]);
 ```
 
@@ -91,7 +91,7 @@ AUTH=$(echo -n "your_access_key:your_secret_key" | base64 | tr -d "\n")
 curl -X POST https://app.apipay.vn/v1/client/payment-requests \
   -H "Authorization: Bearer $AUTH" \
   -H "Content-Type: application/json" \
-  -d '{"bankPublicId": "bnk_abc123", "amount": "100000", "content": "ORDER-001"}'
+  -d '{"bankPublicId": "bnk_abc123", "amount": "100000", "content": "ORDER001"}'
 ```
 </CodeTabs>
 

@@ -193,7 +193,7 @@
           }
         ],
         "responses": {
-          "200": {"description": "Sandbox payment simulated"},
+          "201": {"description": "Sandbox payment simulated"},
           "400": {"description": "Not a sandbox payment request, or request is not ACTIVE"},
           "404": {"description": "Sandbox payment request not found"}
         }
@@ -341,7 +341,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "One-time payment request created",
             "content": {
               "application/json": {
@@ -408,7 +408,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Image uploaded",
             "content": {
               "application/json": {
@@ -474,7 +474,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Product created",
             "content": {
               "application/json": {
@@ -553,7 +553,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Price created",
             "content": {
               "application/json": {
@@ -735,7 +735,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "Payment request minted and email dispatched",
             "content": {
               "application/json": {
@@ -866,12 +866,8 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "required": ["webhookUrl", "bankPublicId"],
-                "properties": {
-                  "webhookUrl": {"type": "string", "description": "HTTPS URL to receive webhook notifications"},
-                  "bankPublicId": {"type": "string", "description": "Public ID of the bank account"}
-                }
+                "allOf": [{"$ref": "#/components/schemas/WebhookInput"}],
+                "required": ["webhookUrl"]
               }
             }
           }
@@ -898,18 +894,14 @@
       "patch": {
         "tags": ["Webhooks"],
         "summary": "Update webhook",
+        "description": "Send only the fields to change. Send `null` for `bankPublicIds`, `events`, `timeoutSeconds` or `extraHeader` to go back to its default.",
         "operationId": "updateWebhook",
         "security": [{"bearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}],
         "requestBody": {
           "content": {
             "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "webhookUrl": {"type": "string", "description": "New HTTPS webhook URL"}
-                }
-              }
+              "schema": {"$ref": "#/components/schemas/WebhookInput"}
             }
           }
         },
@@ -955,7 +947,7 @@
         "operationId": "resendWebhook",
         "security": [{"bearerAuth": []}],
         "parameters": [{"name": "historyId", "in": "path", "required": true, "schema": {"type": "string"}}],
-        "responses": {"200": {"description": "Delivery retried"}}
+        "responses": {"201": {"description": "Delivery retried"}}
       }
     },
     "/v1/client/webhooks/deliveries": {
@@ -1064,7 +1056,7 @@
             }
           }
         },
-        "responses": {"200": {"description": "Bank verified"}}
+        "responses": {"201": {"description": "Bank verified"}}
       }
     },
     "/v1/client/banks/{publicId}": {
@@ -1135,7 +1127,7 @@
             }
           }
         },
-        "responses": {"200": {"description": "Bank disconnected"}}
+        "responses": {"201": {"description": "Bank disconnected"}}
       }
     },
     "/v1/client/metrics/overview": {
@@ -1315,6 +1307,43 @@
       }
     },
     "schemas": {
+      "WebhookInput": {
+        "type": "object",
+        "properties": {
+          "webhookUrl": {
+            "type": "string",
+            "description": "URL that receives the webhook. Live keys need HTTPS on port 443. Test keys also accept HTTP and other ports."
+          },
+          "bankPublicIds": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Only receive transactions for these banks. Omit to receive all banks, including banks connected later."
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "enum": ["transaction.in", "transaction.out", "payment_request.completed"]},
+            "description": "Events to receive. Default: `transaction.in` and `transaction.out`. Add `payment_request.completed` to confirm orders."
+          },
+          "isActive": {"type": "boolean", "default": true, "description": "Enable or disable the webhook"},
+          "timeoutSeconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 10,
+            "default": 10,
+            "description": "Wait time per delivery, in seconds"
+          },
+          "extraHeader": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[Xx]-", "description": "Header name, must start with `X-`"},
+              "value": {"type": "string"}
+            },
+            "description": "Extra header to send with every delivery"
+          }
+        }
+      },
       "CreatePriceData": {
         "type": "object",
         "required": ["unitAmount"],

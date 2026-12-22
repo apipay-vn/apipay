@@ -4,7 +4,7 @@
 
 ## Getting Started
 
-- [Giới thiệu](https://docs.apipay.vn/vi/index): Tích hợp ApiPay vào hệ thống của bạn
+- [Giới thiệu](https://docs.apipay.vn/vi): Tích hợp ApiPay vào hệ thống của bạn
 - [Bắt đầu nhanh](https://docs.apipay.vn/vi/quickstart): Tạo link thanh toán đầu tiên và nhận webhook với ApiPay
 - [Hướng dẫn bắt đầu](https://docs.apipay.vn/vi/onboarding): Thiết lập ApiPay và nhận thanh toán đầu tiên
 - [Gói dịch vụ & thanh toán](https://docs.apipay.vn/vi/subscription): Quản lý gói dịch vụ và thanh toán ApiPay
@@ -48,7 +48,7 @@
 - [Tra cứu số tài khoản](https://docs.apipay.vn/vi/api/account-lookup): Kiểm tra tên chủ tài khoản ngân hàng trước khi chuyển tiền
 - [Tra cứu mã số thuế](https://docs.apipay.vn/vi/api/tax-lookup): Lấy tên và địa chỉ doanh nghiệp từ mã số thuế
 
-## Interactive API Reference
+## API Schema
 
-- [API Reference](https://docs.apipay.vn/vi/api-reference): Interactive API documentation with try-it console
+- [OpenAPI](https://docs.apipay.vn/openapi.json): Every endpoint, parameter and response as an OpenAPI file
 

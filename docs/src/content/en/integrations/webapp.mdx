@@ -11,7 +11,7 @@ Create a payment request on your server, redirect the customer to `payUrl`, then
 
 - Create an API key in [**Integrations > Web App > API Keys**](https://my.apipay.vn/en/integrations/api-keys).
 - Connect at least one account in **Banks**.
-- Store `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, and `APIPAY_BANK_PUBLIC_ID` in environment variables.
+- Store `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` in environment variables.
 - Call ApiPay from your server only, never from the browser.
 
 ## Create a Payment Request
@@ -49,7 +49,7 @@ async function createPayment(params) {
 
 const payment = await createPayment({
   amount: "100000",
-  content: "ORDER-001",
+  content: "ORDER001",
   title: "Payment for Order #001",
   redirectUrl: "https://your-site.com/payment/result",
 });
@@ -82,7 +82,7 @@ def create_payment(**params) -> dict:
 
 payment = create_payment(
   amount="100000",
-  content="ORDER-001",
+  content="ORDER001",
   title="Payment for Order #001",
   redirectUrl="https://your-site.com/payment/result",
 )
@@ -123,7 +123,7 @@ function createPayment(array $params): array
 
 $payment = createPayment([
   'amount' => '100000',
-  'content' => 'ORDER-001',
+  'content' => 'ORDER001',
   'title' => 'Payment for Order #001',
   'redirectUrl' => 'https://your-site.com/payment/result',
 ]);
@@ -146,13 +146,13 @@ Store `publicId` and `redirectSecret` with your order, then redirect the custome
 
 ## Handle the Payment Result
 
-**Redirect:** after payment, the customer returns to `redirectUrl` with `data` and `signature` query parameters. Verify them with `redirectSecret` before showing a paid state. See [Payment Requests API](/en/api/payment-requests).
+**Webhook:** this is what confirms the order. Open **Webhooks** in the dashboard, register your endpoint and tick `payment_request.completed` in **Events**. When it arrives, mark the order that stores `data.paymentRequest.publicId` as paid. Every webhook carries an `ApiPay-Signature` header for you to verify. Copy the handler from [Webhooks](/en/api/webhooks#webhook-authentication).
 
-**Webhook:** open **Webhooks** in the dashboard to register an endpoint for payment notifications. Every webhook carries an `ApiPay-Signature` header for you to verify. See [Webhooks](/en/api/webhooks).
+**Redirect:** this only brings the customer back. They return to `redirectUrl` with `data` and `signature` query parameters. Verify them with `redirectSecret` before showing a paid state. Sandbox redirects are not signed, so show the order status from your database there. See [Payment Requests API](/en/api/payment-requests).
 
 ## Production Checklist
 
 - Use a unique `content` value for each order.
 - Verify redirect and webhook signatures before marking an order paid.
 - Webhooks can arrive more than once; make sure each order is updated only once.
-- Return HTTP 200 from your webhook route right away and do heavy work in the background.
+- Save the payment, then return HTTP 200 from your webhook route. Do slow work in the background.

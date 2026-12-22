@@ -40,7 +40,7 @@ Ngoài bộ lọc thời gian:
 curl -G https://app.apipay.vn/v1/client/metrics/transactions \
   -H "Authorization: Bearer <Auth>" \
   --data-urlencode "period=today" \
-  --data-urlencode "search=ORDER-12345"
+  --data-urlencode "search=ORDER12345"
 ```
 
 ```json
@@ -51,7 +51,7 @@ curl -G https://app.apipay.vn/v1/client/metrics/transactions \
         "id": "550e8400-e29b-41d4-a716-446655440000",
         "amount": "100000",
         "type": "IN",
-        "content": "ORDER-12345",
+        "content": "ORDER12345",
         "referenceCode": "FT26081212345",
         "transactionDate": "2026-08-12T10:30:00.000Z",
         "status": "SUCCESS",

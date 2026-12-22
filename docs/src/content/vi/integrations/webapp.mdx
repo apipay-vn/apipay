@@ -11,7 +11,7 @@ Tạo yêu cầu thanh toán từ server, chuyển khách đến `payUrl`, rồi
 
 - Tạo khóa API trong [**Tích hợp > Web App > API Keys**](https://my.apipay.vn/vi/integrations/api-keys).
 - Kết nối ít nhất một tài khoản trong **Ngân hàng**.
-- Lưu `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY` và `APIPAY_BANK_PUBLIC_ID` vào biến môi trường.
+- Lưu `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` và `APIPAY_WEBHOOK_SECRET` vào biến môi trường.
 - Chỉ gọi ApiPay từ server, không gọi từ trình duyệt.
 
 ## Tạo yêu cầu thanh toán
@@ -49,7 +49,7 @@ async function createPayment(params) {
 
 const payment = await createPayment({
   amount: "100000",
-  content: "ORDER-001",
+  content: "ORDER001",
   title: "Payment for Order #001",
   redirectUrl: "https://your-site.com/payment/result",
 });
@@ -82,7 +82,7 @@ def create_payment(**params) -> dict:
 
 payment = create_payment(
   amount="100000",
-  content="ORDER-001",
+  content="ORDER001",
   title="Payment for Order #001",
   redirectUrl="https://your-site.com/payment/result",
 )
@@ -123,7 +123,7 @@ function createPayment(array $params): array
 
 $payment = createPayment([
   'amount' => '100000',
-  'content' => 'ORDER-001',
+  'content' => 'ORDER001',
   'title' => 'Payment for Order #001',
   'redirectUrl' => 'https://your-site.com/payment/result',
 ]);
@@ -146,13 +146,13 @@ Lưu `publicId` và `redirectSecret` cùng đơn hàng, rồi chuyển khách đ
 
 ## Xử lý kết quả thanh toán
 
-**Redirect:** sau khi thanh toán, khách được đưa về `redirectUrl` kèm tham số `data` và `signature`. Xác minh bằng `redirectSecret` trước khi hiển thị trạng thái đã thanh toán. Xem [Payment Requests API](/vi/api/payment-requests).
+**Webhook:** đây là bước xác nhận đơn hàng. Mở **Webhooks** trong dashboard, đăng ký endpoint và chọn `payment_request.completed` ở phần **Sự kiện**. Khi sự kiện đến, đánh dấu đơn đang lưu `data.paymentRequest.publicId` là đã thanh toán. Mỗi webhook có header `ApiPay-Signature` để bạn xác minh. Sao chép đoạn code mẫu ở [Webhooks](/vi/api/webhooks#xác-thực-webhook).
 
-**Webhook:** mở **Webhooks** trong dashboard để đăng ký endpoint nhận thông báo thanh toán. Mỗi webhook có header `ApiPay-Signature` để bạn xác minh. Xem [Webhooks](/vi/api/webhooks).
+**Redirect:** bước này chỉ đưa khách quay lại. Khách về `redirectUrl` kèm tham số `data` và `signature`. Xác minh bằng `redirectSecret` trước khi hiển thị trạng thái đã thanh toán. Redirect trong sandbox không có chữ ký, nên khi thử hãy hiển thị trạng thái đơn trong cơ sở dữ liệu của bạn. Xem [Payment Requests API](/vi/api/payment-requests).
 
 ## Trước khi chạy thật
 
 - Mỗi đơn hàng dùng một `content` riêng.
 - Xác minh chữ ký redirect và webhook trước khi đánh dấu đơn đã thanh toán.
 - Webhook có thể được gửi lặp lại; đảm bảo mỗi đơn chỉ được cập nhật một lần.
-- Trả HTTP 200 cho webhook ngay, xử lý việc nặng ở nền.
+- Lưu khoản thanh toán, rồi trả HTTP 200 cho webhook. Việc chậm thì chạy nền.

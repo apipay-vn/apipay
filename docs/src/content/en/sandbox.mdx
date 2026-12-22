@@ -19,8 +19,8 @@ Both sign webhooks with the same `ApiPay-Signature` header as live.
 Use Live Test to check your real webhook endpoint without waiting for a bank transfer. You need an active plan and at least one connected bank account.
 
 1. Open **Sandbox Mode** in the dashboard and keep the toggle on **Live Test**.
-2. Pick a bank account, enter an amount, content and the receiving webhook (every webhook that applies to that bank, or one specific webhook).
-3. Click **Create and trigger**. The result shows the payload and each webhook's response code and body.
+2. Pick a bank account and an event, enter an amount and content, then pick the receiving webhook (all active webhooks for that bank, or one).
+3. Click **Send test event**. The result shows the payload and each webhook's response code and body.
 
 ### Live Test payload
 
@@ -36,7 +36,7 @@ Same as a live payload, plus `"sandbox": true` and `"liveTest": true`. The refer
     "referenceCode": "LVT-1755298200000-A1B2C3D4",
     "amount": "50000",
     "type": "IN",
-    "content": "LIVETEST-ORDER-001",
+    "content": "LIVETESTORDER001",
     "transactionDate": "2026-08-15T10:30:00.000Z",
     "bankAccountPublicId": "bnk_abc123",
     "gateway": "970422",
@@ -46,25 +46,7 @@ Same as a live payload, plus `"sandbox": true` and `"liveTest": true`. The refer
 }
 ```
 
-Every Live Test event has `sandbox: true`, so one check is enough:
-
-```javascript
-app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
-  // Verify the signature first, see the Webhooks page
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
-
-  if (sandbox) {
-    console.log("[test] test event:", event);
-    return res.status(200).json({received: true});
-  }
-
-  if (event === "transaction.in") {
-    // Fulfill the real order
-  }
-
-  res.status(200).json({received: true});
-});
-```
+Your live server must not fulfill these events. The [sample handler](/en/api/webhooks#webhook-authentication) skips them on a live key and still returns `200`, so the test shows as delivered.
 
 You can clear your Live Test history at any time in the dashboard.
 
@@ -72,18 +54,30 @@ You can clear your Live Test history at any time in the dashboard.
 
 ## Sandbox
 
-Sandbox behaves like live, but no real money moves and your live data is never touched. No paid plan needed, just a verified account.
+Sandbox behaves like live, but no real money moves and your live data is never touched. No paid plan needed, just a verified email address.
 
 1. Open **Sandbox Mode** in the dashboard and switch the toggle to **Sandbox**. The dashboard now shows sandbox data only.
-2. Add a sandbox bank, register a sandbox webhook and create a test API key.
-3. Call the API as usual with the test key, then simulate a payment.
+2. Add a sandbox bank. Any choice links the same test bank.
+3. Create a test API key. Then register a webhook and tick `payment_request.completed` in **Events**.
+4. Call the API as usual with the test values below, then simulate a payment.
+
+Going live changes only these four values. The code stays the same.
+
+| Value | Sandbox | Live |
+| ----- | ------- | ---- |
+| `APIPAY_ACCESS_KEY` | Test key, starts with `ak_test_` | Live key |
+| `APIPAY_SECRET_KEY` | Secret of the test key | Secret of the live key |
+| `APIPAY_BANK_PUBLIC_ID` | Starts with `test_bank_` | `publicId` of your real bank |
+| `APIPAY_WEBHOOK_SECRET` | Signing secret of the sandbox webhook | Signing secret of the live webhook |
+
+Test data is easy to recognize:
 
 | Resource | How to tell |
 | -------- | ----------- |
 | Test API key | `accessKey` starts with `ak_test_` |
 | Sandbox bank | `publicId` starts with `test_bank_` |
 | Test payment request | `publicId` starts with `test_pr_` |
-| Sandbox transaction | `publicId` starts with `test_txn_` |
+| Sandbox transaction | `transactionId` starts with `test_txn_` |
 
 ### Simulate a payment
 
@@ -105,7 +99,7 @@ curl -X POST https://app.apipay.vn/v1/payment-requests/test_pr_abc123/pay
     "transaction": {
       "publicId": "test_txn_a1b2c3d4e5f6a7b8",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
+      "content": "TESTORDER001",
       "sandbox": true
     },
     "sandbox": true
@@ -119,24 +113,7 @@ You can also simulate from the dashboard: create a manual transaction on the **T
 
 ### Sandbox payload
 
-Sandbox webhooks are shorter than live payloads and carry `"sandbox": true`:
-
-```json
-{
-  "event": "transaction.in",
-  "sandbox": true,
-  "created": "2026-08-15T10:30:00.000Z",
-  "data": {
-    "publicId": "test_txn_a1b2c3d4e5f6a7b8",
-    "amount": "50000",
-    "content": "TEST-ORDER-001",
-    "type": "IN",
-    "status": "SUCCESS"
-  }
-}
-```
-
-Paying a test payment request also sends `payment_request.completed` to webhooks that chose that event. Live Test does not send it.
+Same fields as a [live payload](/en/api/webhooks), plus `"sandbox": true` and `created`. Paying a test payment request sends `transaction.in` and, to webhooks that chose it, `payment_request.completed`:
 
 ```json
 {
@@ -147,21 +124,29 @@ Paying a test payment request also sends `payment_request.completed` to webhooks
     "paymentRequest": {
       "publicId": "test_pr_a1b2c3d4e5f6a7b8",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
+      "content": "TESTORDER001",
       "title": "Order 001",
       "status": "COMPLETED",
       "completedAt": "2026-08-15T10:30:00.000Z"
     },
     "transaction": {
-      "publicId": "test_txn_a1b2c3d4e5f6a7b8",
+      "transactionId": "test_txn_a1b2c3d4e5f6a7b8",
+      "referenceCode": "txn_a1b2c3d4e5f6",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
       "type": "IN",
-      "status": "SUCCESS"
+      "content": "TESTORDER001",
+      "transactionDate": "2026-08-15T10:30:00.000Z",
+      "bankAccountPublicId": "test_bank_a1b2c3d4e5f6a7b8",
+      "gateway": "970416",
+      "accountNumber": "TEST00000",
+      "vaNumber": null,
+      "connectedAccount": null
     }
   }
 }
 ```
+
+The transaction also has `publicId` and `status`, kept for older integrations. Read `transactionId` instead, because live events do not have those two.
 
 ### Clear history and reset
 
@@ -173,4 +158,4 @@ Paying a test payment request also sends `payment_request.completed` to webhooks
 ## Tips
 
 - Use [Webhook.site](https://webhook.site) or [ngrok](https://ngrok.com) to receive webhooks on a local machine.
-- Sandbox uses the same API as live; only the API key changes.
+- Sandbox redirects are not signed. Confirm test orders with the webhook.

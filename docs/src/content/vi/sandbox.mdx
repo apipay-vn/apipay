@@ -19,8 +19,8 @@ Cả hai đều ký webhook bằng header `ApiPay-Signature` giống môi trư�
 Dùng Live Test để kiểm tra endpoint webhook thật mà không phải chờ một giao dịch ngân hàng. Cần gói dịch vụ đang hoạt động và ít nhất một tài khoản ngân hàng đã kết nối.
 
 1. Mở **Chế độ Sandbox** trong dashboard, để nút gạt ở **Live Test**.
-2. Chọn tài khoản ngân hàng, nhập số tiền, nội dung và webhook nhận (tất cả webhook áp dụng cho ngân hàng đó, hoặc một webhook cụ thể).
-3. Nhấn **Tạo và kích hoạt**. Kết quả hiển thị payload cùng mã và nội dung phản hồi của từng webhook.
+2. Chọn tài khoản ngân hàng và sự kiện, nhập số tiền và nội dung, rồi chọn webhook nhận (tất cả webhook đang hoạt động của ngân hàng đó, hoặc một webhook).
+3. Nhấn **Gửi sự kiện thử**. Kết quả hiển thị payload cùng mã và nội dung phản hồi của từng webhook.
 
 ### Payload Live Test
 
@@ -36,7 +36,7 @@ Giống payload thật, thêm `"sandbox": true` và `"liveTest": true`. Mã tham
     "referenceCode": "LVT-1755298200000-A1B2C3D4",
     "amount": "50000",
     "type": "IN",
-    "content": "LIVETEST-ORDER-001",
+    "content": "LIVETESTORDER001",
     "transactionDate": "2026-08-15T10:30:00.000Z",
     "bankAccountPublicId": "bnk_abc123",
     "gateway": "970422",
@@ -46,25 +46,7 @@ Giống payload thật, thêm `"sandbox": true` và `"liveTest": true`. Mã tham
 }
 ```
 
-Mọi sự kiện Live Test đều có `sandbox: true`, nên chỉ cần kiểm tra một cờ:
-
-```javascript
-app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
-  // Xác thực chữ ký trước, xem trang Webhook
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
-
-  if (sandbox) {
-    console.log("[test] sự kiện thử nghiệm:", event);
-    return res.status(200).json({received: true});
-  }
-
-  if (event === "transaction.in") {
-    // Xử lý đơn hàng thật
-  }
-
-  res.status(200).json({received: true});
-});
-```
+Server chạy thật không được giao hàng cho các sự kiện này. [Đoạn code mẫu](/vi/api/webhooks#xác-thực-webhook) tự bỏ qua chúng khi dùng khóa thật và vẫn trả `200`, nên lần thử vẫn hiện là gửi thành công.
 
 Bạn có thể xóa lịch sử Live Test bất cứ lúc nào trong dashboard.
 
@@ -72,18 +54,30 @@ Bạn có thể xóa lịch sử Live Test bất cứ lúc nào trong dashboard.
 
 ## Sandbox
 
-Sandbox hoạt động như môi trường thật nhưng không có tiền thật và không chạm tới dữ liệu thật. Không cần gói trả phí, chỉ cần tài khoản đã xác minh.
+Sandbox hoạt động như môi trường thật nhưng không có tiền thật và không chạm tới dữ liệu thật. Không cần gói trả phí, chỉ cần email đã xác minh.
 
 1. Mở **Chế độ Sandbox** trong dashboard và gạt sang **Sandbox**. Dashboard lúc này chỉ hiển thị dữ liệu sandbox.
-2. Thêm ngân hàng sandbox, đăng ký webhook sandbox và tạo khóa API thử nghiệm.
-3. Gọi API như bình thường bằng khóa thử nghiệm, rồi giả lập thanh toán.
+2. Thêm ngân hàng sandbox. Chọn ngân hàng nào cũng liên kết cùng một ngân hàng thử nghiệm.
+3. Tạo khóa API thử nghiệm. Sau đó đăng ký webhook và chọn `payment_request.completed` ở phần **Sự kiện**.
+4. Gọi API như bình thường bằng các giá trị thử nghiệm bên dưới, rồi giả lập thanh toán.
+
+Khi chạy thật, chỉ đổi bốn giá trị này. Code giữ nguyên.
+
+| Giá trị | Sandbox | Chạy thật |
+| ------- | ------- | --------- |
+| `APIPAY_ACCESS_KEY` | Khóa thử nghiệm, bắt đầu bằng `ak_test_` | Khóa thật |
+| `APIPAY_SECRET_KEY` | Secret của khóa thử nghiệm | Secret của khóa thật |
+| `APIPAY_BANK_PUBLIC_ID` | Bắt đầu bằng `test_bank_` | `publicId` của ngân hàng thật |
+| `APIPAY_WEBHOOK_SECRET` | Signing secret của webhook sandbox | Signing secret của webhook thật |
+
+Dữ liệu thử nghiệm rất dễ nhận ra:
 
 | Tài nguyên | Nhận biết |
 | ---------- | --------- |
 | Khóa API thử nghiệm | `accessKey` bắt đầu bằng `ak_test_` |
 | Ngân hàng sandbox | `publicId` bắt đầu bằng `test_bank_` |
 | Yêu cầu thanh toán thử nghiệm | `publicId` bắt đầu bằng `test_pr_` |
-| Giao dịch sandbox | `publicId` bắt đầu bằng `test_txn_` |
+| Giao dịch sandbox | `transactionId` bắt đầu bằng `test_txn_` |
 
 ### Giả lập thanh toán
 
@@ -105,7 +99,7 @@ curl -X POST https://app.apipay.vn/v1/payment-requests/test_pr_abc123/pay
     "transaction": {
       "publicId": "test_txn_a1b2c3d4e5f6a7b8",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
+      "content": "TESTORDER001",
       "sandbox": true
     },
     "sandbox": true
@@ -119,24 +113,7 @@ Bạn cũng có thể giả lập trong dashboard: tạo giao dịch thủ công
 
 ### Payload sandbox
 
-Webhook sandbox gọn hơn payload thật và có `"sandbox": true`:
-
-```json
-{
-  "event": "transaction.in",
-  "sandbox": true,
-  "created": "2026-08-15T10:30:00.000Z",
-  "data": {
-    "publicId": "test_txn_a1b2c3d4e5f6a7b8",
-    "amount": "50000",
-    "content": "TEST-ORDER-001",
-    "type": "IN",
-    "status": "SUCCESS"
-  }
-}
-```
-
-Khi bạn thanh toán thử một yêu cầu thanh toán, sandbox cũng gửi `payment_request.completed` đến các webhook đã chọn sự kiện này. Live Test không gửi sự kiện này.
+Cùng các trường với [payload thật](/vi/api/webhooks), thêm `"sandbox": true` và `created`. Khi bạn thanh toán thử một yêu cầu thanh toán, sandbox gửi `transaction.in` và gửi `payment_request.completed` tới các webhook đã chọn sự kiện này:
 
 ```json
 {
@@ -147,21 +124,29 @@ Khi bạn thanh toán thử một yêu cầu thanh toán, sandbox cũng gửi `p
     "paymentRequest": {
       "publicId": "test_pr_a1b2c3d4e5f6a7b8",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
+      "content": "TESTORDER001",
       "title": "Đơn hàng 001",
       "status": "COMPLETED",
       "completedAt": "2026-08-15T10:30:00.000Z"
     },
     "transaction": {
-      "publicId": "test_txn_a1b2c3d4e5f6a7b8",
+      "transactionId": "test_txn_a1b2c3d4e5f6a7b8",
+      "referenceCode": "txn_a1b2c3d4e5f6",
       "amount": "50000",
-      "content": "TEST-ORDER-001",
       "type": "IN",
-      "status": "SUCCESS"
+      "content": "TESTORDER001",
+      "transactionDate": "2026-08-15T10:30:00.000Z",
+      "bankAccountPublicId": "test_bank_a1b2c3d4e5f6a7b8",
+      "gateway": "970416",
+      "accountNumber": "TEST00000",
+      "vaNumber": null,
+      "connectedAccount": null
     }
   }
 }
 ```
+
+Giao dịch còn có `publicId` và `status`, giữ lại cho các tích hợp cũ. Hãy đọc `transactionId`, vì sự kiện thật không có hai trường đó.
 
 ### Xóa lịch sử và đặt lại
 
@@ -173,4 +158,4 @@ Khi bạn thanh toán thử một yêu cầu thanh toán, sandbox cũng gửi `p
 ## Mẹo
 
 - Dùng [Webhook.site](https://webhook.site) hoặc [ngrok](https://ngrok.com) để nhận webhook trên máy của bạn.
-- Sandbox dùng cùng API với môi trường thật, chỉ khác khóa API.
+- Redirect trong sandbox không có chữ ký. Xác nhận đơn thử nghiệm bằng webhook.

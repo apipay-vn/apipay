@@ -4,7 +4,7 @@
 
 ## Getting Started
 
-- [Introduction](https://docs.apipay.vn/en/index): Integrate ApiPay into your system
+- [Introduction](https://docs.apipay.vn/en): Integrate ApiPay into your system
 - [Quick Start](https://docs.apipay.vn/en/quickstart): Create your first payment link and receive a webhook with ApiPay
 - [Onboarding](https://docs.apipay.vn/en/onboarding): Complete guide to getting started with ApiPay
 - [Subscription & Billing](https://docs.apipay.vn/en/subscription): Manage your ApiPay subscription and billing
@@ -48,7 +48,7 @@
 - [Account Lookup](https://docs.apipay.vn/en/api/account-lookup): Check a bank account holder name before you send money
 - [Tax Code Lookup](https://docs.apipay.vn/en/api/tax-lookup): Get a business name and address from its tax code
 
-## Interactive API Reference
+## API Schema
 
-- [API Reference](https://docs.apipay.vn/en/api-reference): Interactive API documentation with try-it console
+- [OpenAPI](https://docs.apipay.vn/openapi.json): Every endpoint, parameter and response as an OpenAPI file
 

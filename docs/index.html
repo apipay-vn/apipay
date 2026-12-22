@@ -81,10 +81,22 @@
             }
         }
     </script>
+    <script>document.documentElement.classList.add('js')</script>
+    <style>.js .no-js { display: none }</style>
 </head>
 
 <body>
-    <div id="root"></div>
+    <div id="root">
+        <!-- For readers that do not run JavaScript, such as AI agents. React replaces it. -->
+        <div class="no-js">
+            <p>ApiPay Docs needs JavaScript. To read this page as plain text, add <code>.md</code> to its URL, for example https://docs.apipay.vn/en/quickstart.md</p>
+            <ul>
+                <li>List of all pages: <a href="https://docs.apipay.vn/llms.txt">https://docs.apipay.vn/llms.txt</a> (tiếng Việt: <a href="https://docs.apipay.vn/llms-vi.txt">https://docs.apipay.vn/llms-vi.txt</a>)</li>
+                <li>All docs in one file: <a href="https://docs.apipay.vn/llms-full.txt">https://docs.apipay.vn/llms-full.txt</a></li>
+                <li>API schema (OpenAPI): <a href="https://docs.apipay.vn/openapi.json">https://docs.apipay.vn/openapi.json</a></li>
+            </ul>
+        </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
 </body>
 

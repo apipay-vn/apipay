@@ -34,7 +34,7 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
   -d '{
     "bankPublicId": "bnk_abc123",
     "amount": "100000",
-    "content": "ORDER-12345"
+    "content": "ORDER12345"
   }'
 ```
 
@@ -47,12 +47,14 @@ curl -X POST https://app.apipay.vn/v1/client/payment-requests \
     "bankCode": "MB",
     "accountNumber": "0123456789",
     "amount": "100000",
-    "content": "ORDER-12345"
+    "content": "ORDER12345"
   },
   "statusCode": 201,
   "timestamp": "2026-08-12T14:27:45.000Z"
 }
 ```
+
+Lưu `publicId` cùng đơn hàng: webhook dùng mã này để báo yêu cầu nào đã được thanh toán.
 
 Gửi `payUrl` cho khách (email, Zalo, website...) hoặc hiển thị ảnh `qrUrl` ngay trên trang của bạn. Khách quét QR bằng ứng dụng ngân hàng để thanh toán.
 
@@ -60,25 +62,27 @@ Bán cùng một mức giá nhiều lần? Tạo sản phẩm và mức giá tro
 
 ## Bước 4: Nhận webhook
 
-Đăng ký URL webhook trong mục **Webhooks** của dashboard. Khi tiền vào tài khoản, ApiPay gửi:
+Đăng ký URL webhook trong mục **Webhooks** của dashboard và chọn `payment_request.completed` ở phần **Sự kiện**. Khi khách trả đủ tiền, ApiPay gửi (rút gọn):
 
 ```json
 {
-  "event": "transaction.in",
+  "event": "payment_request.completed",
   "data": {
-    "transactionId": "550e8400-e29b-41d4-a716-446655440000",
-    "referenceCode": "FT26081212345",
-    "amount": "100000",
-    "type": "IN",
-    "content": "ORDER-12345",
-    "transactionDate": "2026-08-12T10:30:00.000Z",
-    "bankAccountPublicId": "bnk_abc123",
-    "gateway": "970422",
-    "accountNumber": "0123456789",
-    "vaNumber": null
+    "paymentRequest": {
+      "publicId": "APIPAYJSC69C3F00A3212",
+      "amount": "100000",
+      "content": "ORDER12345",
+      "status": "COMPLETED"
+    },
+    "transaction": {
+      "transactionId": "550e8400-e29b-41d4-a716-446655440000",
+      "amount": "100000"
+    }
   }
 }
 ```
+
+`data.paymentRequest.publicId` chính là `publicId` bạn đã lưu ở bước 3, nên bạn biết ngay đơn nào đã được thanh toán.
 
 Kiểm tra header `ApiPay-Signature` trước khi xử lý: đó là HMAC-SHA256 (hex) của **body gốc**, ký bằng secret của webhook.
 
@@ -87,6 +91,9 @@ import crypto from "node:crypto";
 import express from "express";
 
 const app = express();
+
+// Chỉ tính sự kiện sandbox khi đang chạy bằng khóa thử nghiệm
+const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
 function isValidSignature(rawBody, signature, secret) {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
@@ -99,9 +106,9 @@ app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
     return res.status(401).json({error: "Invalid signature"});
   }
 
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
-  if (event === "transaction.in" && !sandbox) {
-    // Cập nhật đơn hàng theo data.content và data.amount
+  const {event, sandbox = false, data} = JSON.parse(req.body.toString("utf8"));
+  if (event === "payment_request.completed" && sandbox === testMode) {
+    // Đánh dấu đơn đang lưu data.paymentRequest.publicId là đã thanh toán, chỉ một lần
   }
 
   res.status(200).json({received: true});
@@ -116,15 +123,17 @@ Xem [Webhook](/vi/api/webhooks#xác-thực-webhook) để biết đầy đủ pa
 
 Chạy toàn bộ luồng mà không cần tiền thật:
 
-1. Bật **Chế độ Sandbox** trong dashboard, thêm ngân hàng sandbox (`publicId` bắt đầu bằng `test_bank_`) rồi tạo khóa API thử nghiệm (bắt đầu bằng `ak_test_`).
-2. Gọi cùng URL API bằng khóa thử nghiệm để tạo yêu cầu thanh toán với `bankPublicId` của ngân hàng sandbox.
-3. Giả lập khách thanh toán bằng `publicId` của yêu cầu (bắt đầu bằng `test_pr_`):
+1. Bật **Chế độ Sandbox** trong dashboard và thêm ngân hàng sandbox. Chọn ngân hàng nào cũng liên kết cùng một ngân hàng thử nghiệm, có `publicId` bắt đầu bằng `test_bank_`.
+2. Tạo khóa API thử nghiệm (bắt đầu bằng `ak_test_`).
+3. Đăng ký webhook, chọn `payment_request.completed` và sao chép signing secret.
+4. Tạo yêu cầu thanh toán bằng khóa thử nghiệm và `bankPublicId` của ngân hàng sandbox. URL API giống môi trường thật.
+5. Giả lập khách thanh toán bằng `publicId` của yêu cầu (bắt đầu bằng `test_pr_`):
 
 ```bash
 curl -X POST https://app.apipay.vn/v1/payment-requests/test_pr_abc123/pay
 ```
 
-Webhook sandbox có `"sandbox": true`. Luôn kiểm tra cờ này để không giao hàng cho đơn thử nghiệm. Xem [Sandbox & Live Test](/vi/sandbox).
+Đoạn code ở bước 4 đánh dấu đơn đã thanh toán vì đang chạy bằng khóa thử nghiệm. Khi chạy thật, chỉ đổi bốn giá trị: access key, secret key, `publicId` của ngân hàng và secret của webhook. Code giữ nguyên. Xem [Sandbox & Live Test](/vi/sandbox).
 
 ## Ví dụ tạo yêu cầu thanh toán
 
@@ -150,7 +159,7 @@ async function createPaymentRequest(bankPublicId, amount, content) {
 }
 
 async function main() {
-  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER-001");
+  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER001");
   console.log("Link thanh toán:", payment.payUrl);
 }
 
@@ -176,7 +185,7 @@ def create_payment_request(bank_public_id: str, amount: str, content: str):
   return response.json()['data']
 
 
-payment = create_payment_request('bnk_abc123', '100000', 'ORDER-001')
+payment = create_payment_request('bnk_abc123', '100000', 'ORDER001')
 print('Link thanh toán:', payment['payUrl'])
 ```
 
@@ -198,7 +207,7 @@ function createPaymentRequest(string $bankPublicId, string $amount, string $cont
   return $response->json('data');
 }
 
-$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER-001');
+$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER001');
 echo 'Link thanh toán: ' . $payment['payUrl'];
 ```
 </CodeTabs>

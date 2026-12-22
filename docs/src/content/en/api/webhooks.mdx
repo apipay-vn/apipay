@@ -11,7 +11,7 @@ Integration takes 3 steps:
 
 1. Register a webhook URL and store its `secret`.
 2. Verify the `ApiPay-Signature` header on every request.
-3. Return a `2xx` status, then update the order.
+3. Save the payment, then return a `2xx` status.
 
 ## Register a webhook
 
@@ -95,7 +95,7 @@ ApiPay sends this event when money arrives in your account.
     "referenceCode": "FT26081212345",
     "amount": "100000",
     "type": "IN",
-    "content": "ORDER-12345",
+    "content": "ORDER12345",
     "transactionDate": "2026-08-12T10:30:00.000Z",
     "bankAccountPublicId": "bnk_abc123",
     "gateway": "970422",
@@ -121,7 +121,14 @@ ApiPay sends this event when money arrives in your account.
 | `data.vaNumber`            | string \| null | Virtual account number, if any                              |
 | `data.connectedAccount`    | object \| null | Customer who linked this bank through [ApiPay Connect](/en/connect): `id` and your `externalRef`. `null` for your own banks |
 
-Match the order by `amount` and `content`. Banks may add text before or after the description, so check whether `data.content` **contains** the content of your [payment request](/en/api/payment-requests), case-insensitively.
+Do you sell with [payment requests](/en/api/payment-requests)? Use [`payment_request.completed`](#event-payment_requestcompleted) instead: it names the paid request, so there is nothing to match.
+
+Otherwise match the order by `amount` and `content`. Banks add text around the description, so look for your order code inside `data.content`, ignoring upper and lower case. Make sure no digit follows the code: `ORDER1234` is also inside `ORDER12345`, and the wrong order would be marked paid.
+
+```javascript
+// orderCode has letters and digits only, because banks may drop other characters
+const isForOrder = new RegExp(`${orderCode}(?!\\d)`, "i").test(data.content || "");
+```
 
 ## Event `payment_request.completed`
 
@@ -136,7 +143,7 @@ Example: your shop creates a payment request for order 12345 and the customer pa
     "paymentRequest": {
       "publicId": "APIPAYJSCAF9H23M74K",
       "amount": "100000",
-      "content": "ORDER-12345",
+      "content": "ORDER12345",
       "title": "Order 12345",
       "status": "COMPLETED",
       "completedAt": "2026-08-12T10:30:02.000Z"
@@ -146,7 +153,7 @@ Example: your shop creates a payment request for order 12345 and the customer pa
       "referenceCode": "FT26081212345",
       "amount": "100000",
       "type": "IN",
-      "content": "ORDER-12345",
+      "content": "ORDER12345",
       "transactionDate": "2026-08-12T10:30:00.000Z",
       "bankAccountPublicId": "bnk_abc123",
       "gateway": "970422",
@@ -169,12 +176,15 @@ Example: your shop creates a payment request for order 12345 and the customer pa
 | `data.transaction`              | object         | The transfer that paid it. Same fields as `data` in `transaction.in` |
 
 - Off by default. Turn it on in [Choose events](#choose-events).
+- Sent when the transfer covers the full amount before the request expires. A short or late transfer sends `transaction.in` only.
 - Sent separately from `transaction.in`, in no fixed order. Both carry the same `transactionId`, so fulfill the order from one of them only.
-- In the sandbox it is sent when you pay a test payment request. Live Test does not send it.
+- In the sandbox it is sent when you pay a test payment request. In Live Test, pick it under **Event**.
 
 ## Webhook authentication
 
-Every request carries an `ApiPay-Signature` header: the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook `secret`. Compute it over the raw body you received, not over re-serialized JSON.
+Every request carries an `ApiPay-Signature` header: the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook `secret`. Compute it over the raw body you received, not over re-serialized JSON. To see the secret again, open the webhook in the dashboard and copy its **Signing Secret**.
+
+The sample also compares `sandbox` with the key your server runs on. Test orders complete in the sandbox, and test events never touch live orders.
 
 <CodeTabs>
 ```javascript
@@ -182,6 +192,9 @@ const crypto = require("crypto");
 const express = require("express");
 
 const app = express();
+
+// Sandbox events count only while you run on a test key
+const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
 function isValidSignature(rawBody, signature, secret) {
   const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
@@ -194,10 +207,10 @@ app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
     return res.status(401).json({error: "Invalid signature"});
   }
 
-  const {event, sandbox, data} = JSON.parse(req.body.toString("utf8"));
+  const {event, sandbox = false, data} = JSON.parse(req.body.toString("utf8"));
 
-  if (event === "transaction.in" && !sandbox) {
-    // Update the order using data.content and data.amount
+  if (event === "payment_request.completed" && sandbox === testMode) {
+    // Mark the order that stores data.paymentRequest.publicId as paid, once
   }
 
   res.status(200).json({received: true});
@@ -214,6 +227,9 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
+# Sandbox events count only while you run on a test key
+TEST_MODE = os.environ.get("APIPAY_ACCESS_KEY", "").startswith("ak_test_")
+
 
 def is_valid_signature(raw_body: bytes, signature: str, secret: str) -> bool:
     expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
@@ -227,8 +243,8 @@ def apipay_webhook():
         return {"error": "Invalid signature"}, 401
 
     payload = json.loads(raw_body)
-    if payload["event"] == "transaction.in" and not payload.get("sandbox"):
-        pass  # Update the order using payload["data"]["content"] and ["amount"]
+    if payload["event"] == "payment_request.completed" and payload.get("sandbox", False) == TEST_MODE:
+        pass  # Mark the order that stores payload["data"]["paymentRequest"]["publicId"] as paid, once
 
     return {"received": True}, 200
 ```
@@ -247,8 +263,11 @@ if (!hash_equals($expected, $signature)) {
 
 $payload = json_decode($rawBody, true);
 
-if ($payload['event'] === 'transaction.in' && empty($payload['sandbox'])) {
-  // Update the order using $payload['data']['content'] and ['amount']
+// Sandbox events count only while you run on a test key
+$testMode = strpos((string) getenv('APIPAY_ACCESS_KEY'), 'ak_test_') === 0;
+
+if ($payload['event'] === 'payment_request.completed' && ($payload['sandbox'] ?? false) === $testMode) {
+  // Mark the order that stores $payload['data']['paymentRequest']['publicId'] as paid, once
 }
 
 http_response_code(200);
@@ -264,7 +283,7 @@ An event can arrive more than once, so process each event name and transaction I
 
 ## Sandbox webhooks
 
-With test keys (`ak_test_*`), the payload includes `"sandbox": true`. Do not fulfill orders for these events. See [Sandbox & Live Test](/en/sandbox).
+Sandbox events have the same fields as live ones, plus `"sandbox": true`. Live Test events carry the same flag. Your live server must ignore both, as the sample above does. See [Sandbox & Live Test](/en/sandbox).
 
 ## Delivery history
 
@@ -292,6 +311,6 @@ Use [Webhook.site](https://webhook.site) to inspect real requests: create a temp
 ## Checklist
 
 - Always verify the signature before processing.
-- Return `2xx` right away; do heavy work in the background.
+- Save the payment first, then return `2xx`. Send emails and do other slow work in the background.
 - Process each event and `transactionId` pair only once.
-- Ignore events with `sandbox: true` when fulfilling orders.
+- On your live server, ignore events with `sandbox: true`.
