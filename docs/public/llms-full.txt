@@ -1723,13 +1723,12 @@ Open **Integrations > Web App > Vibe Code** in the dashboard to generate the pro
 
 ## Before You Start
 
-- Create an API key in **Integrations > Web App > API Keys**.
-- Connect at least one account in **Banks**.
+[Sign up](https://my.apipay.vn/en/sign-up) for ApiPay and verify your email. The assistant creates its own test key and test bank. You need a live API key and a connected bank only to go live.
 
 ## Generate the Prompt
 
 1. In the ApiPay dashboard, open **Integrations > Web App > Vibe Code**.
-2. Select the default bank account for payment requests.
+2. Optional: select the bank account you will use when you go live.
 3. Copy the prompt and paste it into your AI coding assistant.
 4. Approve the login when the assistant asks. It then creates a test key and tests a payment [on your machine](/en/sandbox#test-on-your-machine).
 5. To go live, put your live keys in environment variables, never in the prompt or source code.
@@ -1751,10 +1750,7 @@ Open **Integrations > Web App > Vibe Code** in the dashboard to generate the pro
 
 ## Troubleshooting
 
-If the prompt cannot be generated, check:
-
-- You have created an API key.
-- The selected bank account still exists and is active.
+If your bank account is not in the list, check that it is connected and active in **Banks**. You can still copy the prompt and test without it.
 
 ### MCP Server
 
