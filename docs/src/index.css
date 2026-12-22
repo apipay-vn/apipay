@@ -657,6 +657,37 @@ body {
 	}
 }
 
+/* ===== Page actions (Copy for AI, View Markdown) ===== */
+.page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	float: right;
+	margin: 0.25rem 0 0 1rem;
+}
+
+.page-actions [data-slot="button"] {
+	padding: 0.3rem 0.75rem;
+	border: 1px solid transparent;
+	color: var(--color-text-secondary);
+	font-size: 0.8rem;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.page-actions [data-slot="button"]:hover {
+	color: var(--color-text);
+	opacity: 1;
+}
+
+@media (max-width: 640px) {
+	.page-actions {
+		float: none;
+		margin: 0 0 0.75rem;
+	}
+}
+
 /* ===== Previous / Next nav ===== */
 .page-nav {
 	display: flex;

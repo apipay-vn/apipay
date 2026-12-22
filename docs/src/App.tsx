@@ -1,5 +1,6 @@
 import {Layout} from '@/components/Layout';
 import {mdxComponents} from '@/components/MDXComponents';
+import {PageActions} from '@/components/PageActions';
 import {PageNavigation} from '@/components/PageNavigation';
 import ApiReferencePage from '@/pages/ApiReferencePage';
 import {getLocaleFromCookie} from '@/lib/i18n';
@@ -67,9 +68,10 @@ const viRoutes = buildRoutes(viModules, 'vi');
 const enRoutes = buildRoutes(enModules, 'en');
 const allRoutes = [...viRoutes, ...enRoutes];
 
-function DocPage({Component}: {Component: React.ComponentType}) {
+function DocPage({path, Component}: {path: string; Component: React.ComponentType}) {
   return (
     <>
+      <PageActions key={path} markdownUrl={`${path}.md`} />
       <Component />
       <PageNavigation />
     </>
@@ -153,7 +155,7 @@ export default function App() {
               <Route
                 key={path}
                 path={path}
-                element={<DocPage Component={Component} />}
+                element={<DocPage path={path} Component={Component} />}
                 handle={{title: getRouteTitle(frontmatter)}}
               />
             ))}

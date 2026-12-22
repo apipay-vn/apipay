@@ -7,6 +7,7 @@
     "dev": "vite --port 5503",
     "prebuild": "node scripts/generate-llms.mjs",
     "build": "tsc -b && vite build",
+    "postbuild": "node scripts/check-page-md.mjs",
     "preview": "vite preview",
     "tsc": "tsc --noEmit"
   },
