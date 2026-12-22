@@ -273,6 +273,7 @@ export function BankDetail() {
 										flow={flow}
 										locale={locale}
 										t={t.banks}
+										partnerLabel={t.common.partner}
 										open={activeType === type}
 										onToggle={() => setActiveType(activeType === type ? undefined : type)}
 									/>

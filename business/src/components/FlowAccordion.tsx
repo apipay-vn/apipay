@@ -1,7 +1,7 @@
 import {ACCOUNT_TYPES, type AccountFlow, type AccountType, type Bank, type LinkMode, type Locale} from '../data/banks';
 import type {Content} from '../content/vi';
 import {cn} from '../lib/utils';
-import {ChevronDownIcon} from './Icons';
+import {ChevronDownIcon, ExternalLinkIcon} from './Icons';
 import {ModeTag} from './ModeTag';
 
 interface FlowAccordionProps {
@@ -11,11 +11,12 @@ interface FlowAccordionProps {
 	flow: AccountFlow;
 	locale: Locale;
 	t: Content['banks'];
+	partnerLabel: string;
 	open: boolean;
 	onToggle: () => void;
 }
 
-export function FlowAccordion({bank, type, mode, flow, locale, t, open, onToggle}: FlowAccordionProps) {
+export function FlowAccordion({bank, type, mode, flow, locale, t, partnerLabel, open, onToggle}: FlowAccordionProps) {
 	const meta = ACCOUNT_TYPES[type];
 
 	return (
@@ -45,6 +46,17 @@ export function FlowAccordion({bank, type, mode, flow, locale, t, open, onToggle
 
 			{open ? (
 				<div className="border-t border-border px-4 py-4">
+					{mode === 'manual' && type !== 'personal' ? (
+						<a
+							href="https://tingee.vn"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="mb-4 inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/50 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+						>
+							{partnerLabel}
+							<ExternalLinkIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+						</a>
+					) : null}
 					<ol className="space-y-3">
 						{flow.steps.map((step, index) => (
 							<li key={step.title} className="flex gap-3">

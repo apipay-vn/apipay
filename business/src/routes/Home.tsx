@@ -1,7 +1,7 @@
 import {Link} from 'react-router-dom';
 import {BANKS} from '../data/banks';
 import {localePath, useDocumentTitle, useLocale} from '../lib/hooks';
-import {ArrowRightIcon, ExternalLinkIcon} from '../components/Icons';
+import {ArrowRightIcon} from '../components/Icons';
 import {Glossary} from '../components/Glossary';
 import {HomeSearch} from '../components/HomeSearch';
 
@@ -19,15 +19,6 @@ export function Home() {
 			<div className="mx-auto max-w-3xl text-center">
 				<h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t.home.title}</h1>
 				<p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground">{t.home.subtitle}</p>
-				<a
-					href="https://tingee.vn"
-					target="_blank"
-					rel="noopener noreferrer"
-					className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-				>
-					{t.common.partner}
-					<ExternalLinkIcon className="h-3.5 w-3.5" />
-				</a>
 			</div>
 
 			<div className="mt-8">
