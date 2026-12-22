@@ -1,4 +1,4 @@
-import type {AccountFlow, AccountType, AttachmentInfo, Bank, FlowStep, LinkMode} from '../../data/banks';
+import type {AccountFlow, AccountType, Bank, FlowStep, LinkMode} from '../../data/banks';
 
 export const banks = {
   title: 'Bank linking',
@@ -33,8 +33,8 @@ export const banks = {
     flowsSubtitle: 'High-level steps. Actual actions happen in the ApiPay dashboard.',
     notesTitle: 'Notes',
     attachmentsTitle: 'Attachments',
-    attachmentsSubtitle: 'Reference document titles per bank.',
-    attachmentsDisabled: 'Downloads disabled',
+    attachmentsSubtitle: 'Forms and guides from the bank, in Vietnamese.',
+    attachmentsDownload: 'Download',
     notSupported: 'This account type is not supported',
     linkCta: 'Add bank',
     linkHint: 'Open my.apipay.vn → Banks → Add bank',
@@ -124,75 +124,109 @@ const AGRIBANK_ECOMMERCE_NOTE =
 
 const COMING_SOON_NOTE = 'A detailed guide is coming soon. Contact support@apipay.vn for help linking this bank.';
 
+const ACB_VA_NOTE =
+  'Submit QF-36 and QF-37 to ACB only if you want to receive money through an identifier account (VA). Linking the original account needs no form.';
+const MB_VOLUME_NOTE =
+  'Accounts with many transactions a day should be dedicated collection accounts (opened or converted at MB), so no transaction is missed.';
+const MSB_REFERRAL_NOTE =
+  'Do not edit the referral code when linking.';
+const MSB_ONCE_NOTE =
+  'Each account can only be linked once. It cannot be linked again after unlinking, or if it is already linked elsewhere.';
+const PENDING_NOTE =
+  'After you submit, the dashboard may show the account as pending while ApiPay activates it.';
+const VIB_SPEAKER_NOTE =
+  'Register for the payment speaker on VIB Business before linking, or VIB will refuse to create the VA.';
+const VIETINBANK_CONTENT_NOTE =
+  'Transactions into VietinBank accounts carry no transfer content, so they cannot be matched by content.';
+const VIETCOMBANK_CONTRACT_NOTES = [
+  'Prepare: entity name, original Vietcombank account number, tax code, address, legal representative and their phone number.',
+  'Vietcombank signs a VCB OneQR service contract with you, then ApiPay activates the account.',
+  'Processing usually takes 5–6 days.',
+];
+const VPBANK_VA_NOTES = [
+  'VA linking: give VPBank the representative’s ID card and level 2 VNeID, the business registration, the company charter and 5 photos of the office to get an MCC code.',
+  'With the MCC code, submit the 3 MerchantQR forms from the Attachments section. VPBank issues a Merchant ID (MID) and Terminal ID (TID); send both to support@apipay.vn.',
+  'VA processing usually takes 5–7 days.',
+];
+
 export const BANK_NOTES: Record<string, Partial<Record<AccountType, string[]>>> = {
+  acb: {household: [ACB_VA_NOTE], business: [ACB_VA_NOTE]},
   agribank: {
     personal: [AGRIBANK_ECOMMERCE_NOTE],
     household: [AGRIBANK_ECOMMERCE_NOTE],
     business: [
       AGRIBANK_ECOMMERCE_NOTE,
-      'Businesses must register the transaction-notification integration at an Agribank branch before linking.',
-      'After you submit, the dashboard may show the account as pending while ApiPay activates it.',
+      'Businesses must submit Form 01 (see Attachments) at an Agribank branch before linking, and tell the bank officer they use the speaker of Công ty cổ phần Công nghệ HENO, the company behind Tingee. No branch visit is needed if it was already submitted.',
+      PENDING_NOTE,
+    ],
+  },
+  bidv: {
+    business: [
+      'Ask your BIDV officer for the form to register collection via identifier accounts, under Official Letter 23553 dated 26/06/2026.',
+      'Processing usually takes 3–5 days.',
     ],
   },
   hdbank: {personal: [COMING_SOON_NOTE], household: [COMING_SOON_NOTE], business: [COMING_SOON_NOTE]},
+  mb: {household: [MB_VOLUME_NOTE], business: [MB_VOLUME_NOTE]},
   msb: {
-    personal: [
-      'Do not edit the referral code when linking.',
-      'Each account can only be linked once; linking fails if it is already linked elsewhere.',
-    ],
-    household: [
-      'Do not edit the referral code when linking.',
-      'Each account can only be linked once; linking fails if it is already linked elsewhere.',
-    ],
+    personal: [MSB_REFERRAL_NOTE, MSB_ONCE_NOTE],
+    household: [MSB_REFERRAL_NOTE, MSB_ONCE_NOTE],
     business: [
-      'Businesses must enable MSB Merchant at a bank branch before linking.',
-      'Do not edit the referral code when linking.',
-      'After submitting, the dashboard may show a pending activation state while ApiPay processes it.',
+      'Businesses must register for MSB Merchant at an MSB branch, through the linking partner Tingee (CTCP Công nghệ HENO). MSB takes 1–3 working days.',
+      MSB_REFERRAL_NOTE,
+      MSB_ONCE_NOTE,
+      PENDING_NOTE,
     ],
+  },
+  ocb: {
+    business: [
+      'Businesses sign a contract with OCB before ApiPay activates the account.',
+      'Processing usually takes 2–3 days.',
+    ],
+  },
+  sacombank: {
+    household: ['Household linking uses the same self-serve flow as a personal account.'],
   },
   tpbank: {
     personal: [TPBANK_VA_NOTE, TPBANK_REMOVE_NOTE],
     household: [TPBANK_VA_NOTE, TPBANK_REMOVE_NOTE],
     business: [TPBANK_VA_NOTE, TPBANK_REMOVE_NOTE],
   },
+  vib: {
+    personal: [VIB_SPEAKER_NOTE],
+    household: [VIB_SPEAKER_NOTE],
+    business: [
+      'Businesses must contact support@apipay.vn for setup before linking.',
+      VIB_SPEAKER_NOTE,
+    ],
+  },
   vietcombank: {
     personal: [
       'Scan the QR code or tap “Open Vietcombank” on the dashboard, then approve the request in the Vietcombank app.',
       'After approval, ApiPay issues a virtual account (VA) number for this Personal account.',
     ],
+    household: VIETCOMBANK_CONTRACT_NOTES,
+    business: VIETCOMBANK_CONTRACT_NOTES,
+  },
+  vietinbank: {
+    personal: [VIETINBANK_CONTENT_NOTE],
+    household: [VIETINBANK_CONTENT_NOTE],
+    business: [
+      VIETINBANK_CONTENT_NOTE,
+      'Ask your VietinBank officer to sign the contract and provide forms BM01a, BM01b and BM01 + BM02.',
+      'Processing usually takes 3–5 days.',
+    ],
   },
   vpbank: {
-    business: ['Business accounts can link via NeoBiz or VA depending on the account configuration.'],
-  },
-  sacombank: {
-    household: ['Household linking uses the same self-serve flow as a personal account.'],
+    business: [
+      'Original account linking works with VPBank NeoBiz only. NeoBiz Plus cannot be linked.',
+      'You need a digital signature USB token registered with VPBank NeoBiz, plugged in for the whole approval.',
+      'NeoBiz accounts registered before July 2025 must also register digital signature authentication with forms MB05 and MB31.',
+      ...VPBANK_VA_NOTES,
+    ],
   },
 };
-
-export const BANK_ATTACHMENTS: Record<string, AttachmentInfo[]> = {
-  bidv: [
-    {title: 'Công văn 14521', kind: 'pdf'},
-    {title: 'BM đăng ký thu hộ qua TK định danh', kind: 'doc'},
-    {title: 'BM giấy đăng ký kiêm hợp đồng thu hộ', kind: 'doc'},
-  ],
-  vietinbank: [
-    {title: 'BM01a', kind: 'doc'},
-    {title: 'BM01b', kind: 'doc'},
-    {title: 'BM01 + BM02', kind: 'doc'},
-  ],
-  acb: [
-    {title: 'Phiếu đăng ký dịch vụ thu hộ qua TK định danh', kind: 'pdf'},
-    {title: 'Điều kiện điều khoản dịch vụ thu hộ', kind: 'doc'},
-  ],
-  vpbank: [{title: 'Hướng dẫn đăng ký kết nối đối tác', kind: 'pdf'}],
-};
-
-export const DEFAULT_ATTACHMENTS: AttachmentInfo[] = [{title: 'Attachment — to be updated', kind: 'doc'}];
 
 export function getNotes(bank: Bank, accountType: AccountType): string[] {
   return BANK_NOTES[bank.slug]?.[accountType] ?? [];
-}
-
-export function getAttachments(bank: Bank): AttachmentInfo[] {
-  return BANK_ATTACHMENTS[bank.slug] ?? DEFAULT_ATTACHMENTS;
 }

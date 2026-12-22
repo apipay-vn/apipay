@@ -22,14 +22,14 @@ export interface FlowStep {
 }
 
 export interface AttachmentInfo {
-	title: string;
-	kind: 'pdf' | 'doc';
+	title: Record<Locale, string>;
+	kind: 'pdf' | 'doc' | 'docx';
+	href: string;
 }
 
 export interface AccountFlow {
 	steps: FlowStep[];
 	notes?: string[];
-	attachments?: AttachmentInfo[];
 }
 
 export interface Bank {
@@ -227,6 +227,71 @@ export const BANKS: Bank[] = [
 		modes: {personal: 'manual', household: 'manual', business: 'manual'},
 	},
 ];
+
+export const BANK_ATTACHMENTS: Partial<Record<string, AttachmentInfo[]>> = {
+	acb: [
+		{
+			title: {
+				vi: 'QF-36 – Phiếu đăng ký dịch vụ thu hộ qua Tài khoản định danh',
+				en: 'QF-36 – Collection via identifier account, registration form',
+			},
+			kind: 'docx',
+			href: '/docs/acb/qf-36-phieu-dang-ky-thu-ho-tk-dinh-danh.docx',
+		},
+		{
+			title: {
+				vi: 'QF-37 – Điều kiện điều khoản dịch vụ thu hộ qua Tài khoản định danh',
+				en: 'QF-37 – Collection via identifier account, terms and conditions',
+			},
+			kind: 'docx',
+			href: '/docs/acb/qf-37-dieu-kien-dieu-khoan-thu-ho-tk-dinh-danh.docx',
+		},
+	],
+	agribank: [
+		{
+			title: {
+				vi: 'Mẫu 01 – Giấy đăng ký dịch vụ Loa báo có',
+				en: 'Form 01 – Loa báo có (payment speaker) service registration',
+			},
+			kind: 'docx',
+			href: '/docs/agribank/mau-01-dang-ky-dich-vu-loa-bao-co.docx',
+		},
+	],
+	vpbank: [
+		{
+			title: {
+				vi: 'Hướng dẫn đăng ký kết nối đối tác trên VPBank NeoBiz',
+				en: 'Partner connection guide for VPBank NeoBiz',
+			},
+			kind: 'pdf',
+			href: '/docs/vpbank/huong-dan-dang-ky-ket-noi-doi-tac-neobiz.pdf',
+		},
+		{
+			title: {
+				vi: 'Giấy đề nghị sử dụng dịch vụ MerchantQR',
+				en: 'MerchantQR service request form',
+			},
+			kind: 'docx',
+			href: '/docs/vpbank/giay-de-nghi-su-dung-merchantqr.docx',
+		},
+		{
+			title: {
+				vi: 'Văn bản thỏa thuận bảo vệ và xử lý dữ liệu cá nhân',
+				en: 'Personal data protection and processing agreement',
+			},
+			kind: 'docx',
+			href: '/docs/vpbank/thoa-thuan-bao-ve-du-lieu-ca-nhan.docx',
+		},
+		{
+			title: {
+				vi: 'Hợp đồng cung ứng dịch vụ MerchantQR',
+				en: 'MerchantQR service contract',
+			},
+			kind: 'doc',
+			href: '/docs/vpbank/hop-dong-cung-ung-dich-vu-merchantqr.doc',
+		},
+	],
+};
 
 export const BANK_SQUARE_LOGOS: Record<string, string> = {
 	ACB: '/banks-square/acb-icon.webp',

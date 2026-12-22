@@ -95,11 +95,10 @@ export function ExternalLinkIcon(props: IconProps) {
 	);
 }
 
-export function LockIcon(props: IconProps) {
+export function DownloadIcon(props: IconProps) {
 	return (
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" {...props}>
-			<rect x="4" y="10" width="16" height="10" rx="2" />
-			<path strokeLinecap="round" d="M8 10V7a4 4 0 118 0v3" />
+			<path strokeLinecap="round" strokeLinejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" />
 		</svg>
 	);
 }

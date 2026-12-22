@@ -1,6 +1,14 @@
 import {useMemo, useState} from 'react';
 import {Link, useParams} from 'react-router-dom';
-import {ACCOUNT_TYPES, ACCOUNT_TYPE_KEYS, findBankBySlug, type AccountType, type Bank, type Locale} from '../data/banks';
+import {
+	ACCOUNT_TYPES,
+	ACCOUNT_TYPE_KEYS,
+	BANK_ATTACHMENTS,
+	findBankBySlug,
+	type AccountType,
+	type Bank,
+	type Locale,
+} from '../data/banks';
 import {localePath, useDocumentTitle, useLocale} from '../lib/hooks';
 import {searchBanks} from '../lib/search';
 import {cn} from '../lib/utils';
@@ -50,7 +58,7 @@ function BankPicker({
 
 const VIB_SPEAKER_HELP: Record<Locale, {title: string; reveal: string; hide: string; steps: string[]}> = {
 	vi: {
-		title: 'Cá nhân · Lỗi "Chưa đăng ký nhận loa thanh toán"',
+		title: 'Lỗi "Chưa đăng ký nhận loa thanh toán"',
 		reveal: 'Xem hướng dẫn',
 		hide: 'Thu gọn',
 		steps: [
@@ -59,7 +67,7 @@ const VIB_SPEAKER_HELP: Record<Locale, {title: string; reveal: string; hide: str
 		],
 	},
 	en: {
-		title: 'Personal · "Payment speaker not registered" error',
+		title: '"Payment speaker not registered" error',
 		reveal: 'Show guide',
 		hide: 'Hide',
 		steps: [
@@ -129,7 +137,7 @@ export function BankDetail() {
 	if (!bank) return <NotFound />;
 
 	const supportedTypes = ACCOUNT_TYPE_KEYS.filter(type => bank.accountTypes.includes(type));
-	const attachments = t.getAttachments(bank);
+	const attachments = BANK_ATTACHMENTS[bank.slug];
 
 	return (
 		<div className="mx-auto max-w-6xl px-4 py-8">
@@ -274,13 +282,15 @@ export function BankDetail() {
 						{bank.slug === 'vib' ? <VibSpeakerHelp locale={locale} /> : null}
 					</section>
 
-					<section className="mt-8">
-						<div className="mb-3">
-							<h2 className="text-lg font-semibold">{t.banks.detail.attachmentsTitle}</h2>
-							<p className="text-sm text-muted-foreground">{t.banks.detail.attachmentsSubtitle}</p>
-						</div>
-						<AttachmentList attachments={attachments} t={t.banks} />
-					</section>
+					{attachments ? (
+						<section className="mt-8">
+							<div className="mb-3">
+								<h2 className="text-lg font-semibold">{t.banks.detail.attachmentsTitle}</h2>
+								<p className="text-sm text-muted-foreground">{t.banks.detail.attachmentsSubtitle}</p>
+							</div>
+							<AttachmentList attachments={attachments} locale={locale} t={t.banks} />
+						</section>
+					) : null}
 				</div>
 			</div>
 		</div>

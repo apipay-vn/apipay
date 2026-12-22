@@ -8,6 +8,7 @@ export const common = {
 	theme: {
 		toggle: 'Đổi chế độ sáng / tối',
 	},
+	partner: 'ApiPay là đối tác chính thức của Tingee',
 	language: 'Ngôn ngữ',
 	notFound: {
 		title: 'Không tìm thấy trang',

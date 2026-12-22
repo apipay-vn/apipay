@@ -87,6 +87,15 @@ export function Layout() {
 							<span className="font-mono font-bold lowercase tracking-tight">{t.common.brand}</span>
 						</div>
 						<p className="max-w-xs text-sm text-muted-foreground">{t.common.footer.tagline}</p>
+						<a
+							href="https://tingee.vn"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+						>
+							{t.common.partner}
+							<ExternalLinkIcon className="h-3.5 w-3.5" />
+						</a>
 					</div>
 
 					<div className="space-y-3">

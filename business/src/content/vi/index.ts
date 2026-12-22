@@ -1,7 +1,7 @@
 import {common} from './common';
 import {home} from './home';
 import {glossary} from './glossary';
-import {banks, getAttachments, getFlow, getNotes} from './banks';
+import {banks, getFlow, getNotes} from './banks';
 
 export const vi = {
 	common,
@@ -10,7 +10,6 @@ export const vi = {
 	banks,
 	getFlow,
 	getNotes,
-	getAttachments,
 };
 
 export type Content = typeof vi;
