@@ -26,7 +26,7 @@ POST /v1/client/payment-requests
 | `priceId`        | string | No       | A [Commerce](/en/api/commerce) price. The amount is taken from the price at creation time. Do not send with `amount` |
 | `content`        | string | No       | Transfer description, max 140 characters. ApiPay strips diacritics and special characters; match on the `content` in the response |
 | `title`          | string | No       | Title shown on the payment page                                                                              |
-| `expiresAt`      | string | No       | Expiry time (ISO 8601). Default 90 days                                                                      |
+| `expiresAt`      | string | No       | Expiry time (ISO 8601). Default 90 days, or 10 minutes for VietinBank                                                                      |
 | `redirectUrl`    | string | No       | Where the customer returns after paying. See [Verify the redirect](#verify-the-redirect)                     |
 | `customDomainId` | string | No       | Show the payment page on your [custom domain](/en/custom-domains)                                            |
 | `customer`       | object | No       | Buyer details when creating from `priceId`: `name`, `email`, `taxCode`, `address`                            |

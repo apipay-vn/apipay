@@ -74,7 +74,7 @@
                   "expiresAt": {
                     "type": "string",
                     "format": "date-time",
-                    "description": "Expiration time (ISO 8601). Omit for no expiry."
+                    "description": "Expiration time (ISO 8601). Default 90 days, or 10 minutes for VietinBank."
                   },
                   "redirectUrl": {
                     "type": "string",

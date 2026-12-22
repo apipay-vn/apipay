@@ -79,6 +79,19 @@ export function getReleaseSidebarChildren(releases: ReleaseNote[], locale: Relea
 
 export const enReleases: ReleaseNote[] = withAnchors([
   {
+    version: '1.38.0',
+    date: '2026-12-22',
+    features: [
+      'Payment requests on VietinBank — turn on Add a few VND when amounts match in the Payment page settings, and each open request gets its own amount, such as 399,000đ and 399,001đ.',
+    ],
+    fixes: [
+      'When a transfer arrives without content, ApiPay no longer picks between payment requests for the same amount. It completes a request only when it is the only match.',
+    ],
+    improvements: [
+      'VietinBank payment requests created without an expiry date now expire after 10 minutes. Other banks keep 90 days.',
+    ],
+  },
+  {
     version: '1.37.0',
     date: '2026-12-14',
     features: [
@@ -874,6 +887,19 @@ export const enReleases: ReleaseNote[] = withAnchors([
 ]);
 
 export const viReleases: ReleaseNote[] = withAnchors([
+  {
+    version: '1.38.0',
+    date: '2026-12-22',
+    features: [
+      'Yêu cầu thanh toán VietinBank — bật Cộng thêm vài đồng khi trùng số tiền trong cài đặt Trang thanh toán để mỗi yêu cầu đang mở có số tiền riêng, ví dụ 399.000đ và 399.001đ.',
+    ],
+    fixes: [
+      'Khi tiền về không kèm nội dung, ApiPay không còn tự chọn giữa các yêu cầu thanh toán cùng số tiền. Yêu cầu chỉ hoàn thành khi đó là yêu cầu duy nhất khớp.',
+    ],
+    improvements: [
+      'Yêu cầu thanh toán VietinBank tạo không kèm ngày hết hạn giờ hết hạn sau 10 phút. Các ngân hàng khác vẫn là 90 ngày.',
+    ],
+  },
   {
     version: '1.37.0',
     date: '2026-12-14',

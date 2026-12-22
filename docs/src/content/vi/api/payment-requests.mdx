@@ -26,7 +26,7 @@ POST /v1/client/payment-requests
 | `priceId`        | string | Không    | Mức giá [Commerce](/vi/api/commerce). Số tiền lấy theo mức giá tại thời điểm tạo. Không gửi cùng `amount`     |
 | `content`        | string | Không    | Nội dung chuyển khoản, tối đa 140 ký tự. ApiPay bỏ dấu và ký tự đặc biệt; dùng `content` trong response để đối chiếu |
 | `title`          | string | Không    | Tiêu đề hiển thị trên trang thanh toán                                                                       |
-| `expiresAt`      | string | Không    | Thời điểm hết hạn (ISO 8601). Mặc định 90 ngày                                                               |
+| `expiresAt`      | string | Không    | Thời điểm hết hạn (ISO 8601). Mặc định 90 ngày, riêng VietinBank là 10 phút                                                               |
 | `redirectUrl`    | string | Không    | URL đưa khách về sau khi thanh toán. Xem [Xác minh redirect](#xác-minh-redirect)                              |
 | `customDomainId` | string | Không    | Hiển thị trang thanh toán trên [tên miền riêng](/vi/custom-domains) của bạn                                   |
 | `customer`       | object | Không    | Thông tin người mua khi tạo từ `priceId`: `name`, `email`, `taxCode`, `address`                               |

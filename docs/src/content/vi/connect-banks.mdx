@@ -59,7 +59,10 @@ Kết nối tài khoản ngân hàng để ApiPay nhận diện tiền vào và 
 
 HDBank sắp ra mắt.
 
-> **VietinBank:** Giao dịch chuyển vào tài khoản VietinBank không kèm nội dung, nên không đối soát được theo nội dung chuyển khoản.
+> **VietinBank:** Giao dịch chuyển vào tài khoản VietinBank không kèm nội dung, nên không đối soát được theo nội dung chuyển khoản. ApiPay khớp theo số tiền, và chỉ khớp khi không có yêu cầu thanh toán nào khác cùng số tiền đang mở hoặc vừa hết hạn.
+>
+> - Yêu cầu thanh toán VietinBank hết hạn sau 10 phút nếu bạn không đặt `expiresAt`.
+> - Nếu bạn hay bán nhiều đơn cùng giá, bật **Cộng thêm vài đồng khi trùng số tiền** trong phần cài đặt **Trang thanh toán**. Ví dụ hai khách cùng mua đơn 399.000đ: khách thứ hai trả 399.001đ, nên mỗi khoản tiền về đúng đơn.
 
 Với một số ngân hàng, ApiPay cấp cho bạn một số tài khoản ảo (VA) sau khi kết nối. Form kết nối sẽ báo trước nếu ngân hàng bạn chọn dùng tài khoản ảo. Khi đó khách cần chuyển vào đúng số tài khoản ảo này.
 

@@ -41,7 +41,7 @@ export function registerPaymentsTools(server: McpServer, client: ApiClient): voi
         expiresAt: z
           .string()
           .optional()
-          .describe("Expiration ISO 8601 date-time string. Defaults to 90 days after creation."),
+          .describe("Expiration ISO 8601 date-time string. Defaults to 90 days after creation, or 10 minutes for VietinBank."),
         redirectUrl: z
           .string()
           .optional()

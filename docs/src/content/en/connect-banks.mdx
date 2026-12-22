@@ -59,7 +59,10 @@ The [free plan](/en/subscription) supports two bank accounts. An account that is
 
 HDBank is coming soon.
 
-> **VietinBank:** Transfers into a VietinBank account arrive without their content, so they cannot be matched by transfer content.
+> **VietinBank:** Transfers into a VietinBank account arrive without their content, so they cannot be matched by transfer content. ApiPay matches by amount, and only when no other payment request for the same amount is open or has just expired.
+>
+> - VietinBank payment requests expire after 10 minutes unless you set `expiresAt`.
+> - If you often sell at the same price, turn on **Add a few VND when amounts match** in the **Payment page** settings. For example, two customers buy a 399,000đ order: the second pays 399,001đ, so each payment reaches the right order.
 
 For some banks, ApiPay issues you a virtual account (VA) number after you connect. The connect form tells you in advance if your bank uses one. Customers must then pay into that virtual account number.
 
