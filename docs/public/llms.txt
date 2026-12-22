@@ -4,49 +4,49 @@
 
 ## Getting Started
 
-- [Introduction](https://docs.apipay.vn/en): Integrate ApiPay into your system
-- [Quick Start](https://docs.apipay.vn/en/quickstart): Create your first payment link and receive a webhook with ApiPay
-- [Onboarding](https://docs.apipay.vn/en/onboarding): Complete guide to getting started with ApiPay
-- [Subscription & Billing](https://docs.apipay.vn/en/subscription): Manage your ApiPay subscription and billing
+- [Introduction](https://docs.apipay.vn/en.md): Integrate ApiPay into your system
+- [Quick Start](https://docs.apipay.vn/en/quickstart.md): Create your first payment link and receive a webhook with ApiPay
+- [Onboarding](https://docs.apipay.vn/en/onboarding.md): Complete guide to getting started with ApiPay
+- [Subscription & Billing](https://docs.apipay.vn/en/subscription.md): Manage your ApiPay subscription and billing
 
 ## Banking & Payments
 
-- [Bank Accounts](https://docs.apipay.vn/en/banking): Connect and manage your Vietnamese bank accounts to receive payments via ApiPay
-- [Sandbox & Live Test](https://docs.apipay.vn/en/sandbox): Test payments and webhooks without real money
-- [Dashboard Guide](https://docs.apipay.vn/en/dashboard): Navigate and use your ApiPay dashboard effectively
-- [Connect Banks](https://docs.apipay.vn/en/connect-banks): Link your Vietnamese bank account to start receiving payments via ApiPay
-- [ApiPay Connect](https://docs.apipay.vn/en/connect): Let your customers link their own receiving bank accounts with a one-time link, no tech team needed
-- [Stores and Staff](https://docs.apipay.vn/en/stores-staff): Group your receiving accounts by store and give each team member access to only the payments they handle
-- [Payment Speaker](https://docs.apipay.vn/en/payment-speaker): Turn any phone, tablet, or computer into a real-time bank transfer voice announcement speaker for free
-- [Commerce](https://docs.apipay.vn/en/commerce): Create a product, copy a reusable payment link, collect buyer details, and email a receipt.
-- [Custom Domains](https://docs.apipay.vn/en/custom-domains): Use your own domain for the ApiPay payment page
-- [Passkeys](https://docs.apipay.vn/en/passkeys): Sign in to ApiPay faster with Face ID, fingerprint, or a device passkey
-- [Affiliates](https://docs.apipay.vn/en/affiliates): Share ApiPay, track referrals, and manage commissions from the dashboard
+- [Bank Accounts](https://docs.apipay.vn/en/banking.md): Connect and manage your Vietnamese bank accounts to receive payments via ApiPay
+- [Sandbox & Live Test](https://docs.apipay.vn/en/sandbox.md): Test payments and webhooks without real money
+- [Dashboard Guide](https://docs.apipay.vn/en/dashboard.md): Navigate and use your ApiPay dashboard effectively
+- [Connect Banks](https://docs.apipay.vn/en/connect-banks.md): Link your Vietnamese bank account to start receiving payments via ApiPay
+- [ApiPay Connect](https://docs.apipay.vn/en/connect.md): Let your customers link their own receiving bank accounts with a one-time link, no tech team needed
+- [Stores and Staff](https://docs.apipay.vn/en/stores-staff.md): Group your receiving accounts by store and give each team member access to only the payments they handle
+- [Payment Speaker](https://docs.apipay.vn/en/payment-speaker.md): Turn any phone, tablet, or computer into a real-time bank transfer voice announcement speaker for free
+- [Commerce](https://docs.apipay.vn/en/commerce.md): Create a product, copy a reusable payment link, collect buyer details, and email a receipt.
+- [Custom Domains](https://docs.apipay.vn/en/custom-domains.md): Use your own domain for the ApiPay payment page
+- [Passkeys](https://docs.apipay.vn/en/passkeys.md): Sign in to ApiPay faster with Face ID, fingerprint, or a device passkey
+- [Affiliates](https://docs.apipay.vn/en/affiliates.md): Share ApiPay, track referrals, and manage commissions from the dashboard
 
 ## Integrations
 
-- [Web App](https://docs.apipay.vn/en/integrations/webapp): Integrate ApiPay into your web app with JavaScript, Python, or PHP.
-- [WooCommerce](https://docs.apipay.vn/en/integrations/woocommerce): Install the ApiPay payment plugin for WooCommerce.
-- [Vibe Code](https://docs.apipay.vn/en/integrations/vibe-code): Generate an ApiPay integration prompt for AI coding assistants.
-- [MCP Server](https://docs.apipay.vn/en/integrations/mcp): Connect ApiPay to AI assistants with the @apipay.vn/mcp MCP server.
-- [WHMCS](https://docs.apipay.vn/en/integrations/whmcs): Install the ApiPay payment module for WHMCS.
-- [HostBill](https://docs.apipay.vn/en/integrations/hostbill): Install the ApiPay payment module for HostBill.
+- [Web App](https://docs.apipay.vn/en/integrations/webapp.md): Integrate ApiPay into your web app with JavaScript, Python, or PHP.
+- [WooCommerce](https://docs.apipay.vn/en/integrations/woocommerce.md): Install the ApiPay payment plugin for WooCommerce.
+- [Vibe Code](https://docs.apipay.vn/en/integrations/vibe-code.md): Generate an ApiPay integration prompt for AI coding assistants.
+- [MCP Server](https://docs.apipay.vn/en/integrations/mcp.md): Connect ApiPay to AI assistants with the @apipay.vn/mcp MCP server.
+- [WHMCS](https://docs.apipay.vn/en/integrations/whmcs.md): Install the ApiPay payment module for WHMCS.
+- [HostBill](https://docs.apipay.vn/en/integrations/hostbill.md): Install the ApiPay payment module for HostBill.
 
 ## AI Agent
 
-- [AI Agent](https://docs.apipay.vn/en/ai-agent): Use Claude, ChatGPT, Cursor and other AI assistants with ApiPay. Pick MCP, Skills or the CLI.
-- [ApiPay Skills](https://docs.apipay.vn/en/ai-agent/skills): Install the ApiPay skill so Claude, ChatGPT, Claude Code, Codex and Cursor integrate ApiPay correctly.
+- [AI Agent](https://docs.apipay.vn/en/ai-agent.md): Use Claude, ChatGPT, Cursor and other AI assistants with ApiPay. Pick MCP, Skills or the CLI.
+- [ApiPay Skills](https://docs.apipay.vn/en/ai-agent/skills.md): Install the ApiPay skill so Claude, ChatGPT, Claude Code, Codex and Cursor integrate ApiPay correctly.
 
 ## API Reference
 
-- [Authentication](https://docs.apipay.vn/en/api/authentication): How to authenticate requests to the ApiPay API
-- [Payment Requests](https://docs.apipay.vn/en/api/payment-requests): Create and manage payment requests
-- [Commerce](https://docs.apipay.vn/en/api/commerce): Products, prices, reusable payment links, customers and receipts
-- [Webhooks](https://docs.apipay.vn/en/api/webhooks): Receive payment notifications by webhook
-- [Banks](https://docs.apipay.vn/en/api/banks): API for connecting and managing bank accounts
-- [Metrics](https://docs.apipay.vn/en/api/metrics): Look up transactions and summary figures
-- [Account Lookup](https://docs.apipay.vn/en/api/account-lookup): Check a bank account holder name before you send money
-- [Tax Code Lookup](https://docs.apipay.vn/en/api/tax-lookup): Get a business name and address from its tax code
+- [Authentication](https://docs.apipay.vn/en/api/authentication.md): How to authenticate requests to the ApiPay API
+- [Payment Requests](https://docs.apipay.vn/en/api/payment-requests.md): Create and manage payment requests
+- [Commerce](https://docs.apipay.vn/en/api/commerce.md): Products, prices, reusable payment links, customers and receipts
+- [Webhooks](https://docs.apipay.vn/en/api/webhooks.md): Receive payment notifications by webhook
+- [Banks](https://docs.apipay.vn/en/api/banks.md): API for connecting and managing bank accounts
+- [Metrics](https://docs.apipay.vn/en/api/metrics.md): Look up transactions and summary figures
+- [Account Lookup](https://docs.apipay.vn/en/api/account-lookup.md): Check a bank account holder name before you send money
+- [Tax Code Lookup](https://docs.apipay.vn/en/api/tax-lookup.md): Get a business name and address from its tax code
 
 ## API Schema
 

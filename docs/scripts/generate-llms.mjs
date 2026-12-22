@@ -204,7 +204,7 @@ function generateLlmsTxt(locale = 'en') {
       const label = locale === 'en' ? item.label : frontmatter.title || item.label;
 
       // Hosted MCP (core mcp-docs.service.ts) parses these lines.
-      output += `- [${label}](${SITE_URL}/${pagePath(locale, item.file)})`;
+      output += `- [${label}](${SITE_URL}/${pagePath(locale, item.file)}.md)`;
       if (description) {
         output += `: ${description}`;
       }
