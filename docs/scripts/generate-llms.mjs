@@ -12,6 +12,8 @@ import assert from 'assert/strict';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
+import {DOCS_PLANS, formatDocsBankLimit} from '../src/data/plans.ts';
+import {enReleases, viReleases} from '../src/data/releases.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -100,16 +102,61 @@ function extractFrontmatter(content) {
   return frontmatter;
 }
 
+const PLAN_HEADERS = {
+  en: ['Quota Plan', 'Included Tx/mo', 'Bank accounts', 'Price/month'],
+  vi: ['Gói hạn mức', 'Hạn mức GD/tháng', 'Tài khoản NH', 'Giá/tháng'],
+};
+
+const tagValue = (tag, name) => tag.match(new RegExp(`${name}[=:] ?"([^"]+)"`))[1];
+
+function planTable(tag) {
+  const locale = tagValue(tag, 'locale');
+  const number = new Intl.NumberFormat(locale === 'vi' ? 'vi-VN' : 'en-US');
+  const rows = DOCS_PLANS.map((plan) => [
+    plan.displayName,
+    number.format(plan.includedTx),
+    formatDocsBankLimit(plan, locale),
+    `${number.format(plan.price)} VND`,
+  ]);
+  return [PLAN_HEADERS[locale], PLAN_HEADERS[locale].map(() => '---'), ...rows]
+    .map((cells) => `| ${cells.join(' | ')} |`)
+    .join('\n');
+}
+
+function releaseList(tag) {
+  const releases = tagValue(tag, 'locale') === 'en' ? enReleases : viReleases;
+  return releases
+    .flatMap((release) => [
+      `## v${release.version} (${release.date})`,
+      ...['features', 'improvements', 'fixes']
+        .filter((key) => release[key].length)
+        .map((key) => `### ${tagValue(tag, key)}\n\n${release[key].map((item) => `- ${item}`).join('\n')}`),
+    ])
+    .join('\n\n');
+}
+
+// Components that draw their content from data, not from children.
+const DATA_COMPONENTS = {PricingTabs: planTable, OnboardingPricingTable: planTable, ReleasesAccordion: releaseList};
+
+function tagToMarkdown(tag, name) {
+  if (!tag.endsWith('/>')) return '';
+  assert(DATA_COMPONENTS[name], `Add ${name} to DATA_COMPONENTS, or its content is missing from the .md file`);
+  return DATA_COMPONENTS[name](tag);
+}
+
 const CODE = /(```[\s\S]*?```|`[^`\n]+`)/;
 
 /**
- * Strip JSX tags from MDX content, leaving plain markdown. Code is left alone: `<Auth>` there is a placeholder.
+ * Turn MDX content into plain markdown: drop JSX tags, write out data components.
+ * Code is left alone: `<Auth>` there is a placeholder.
  */
 function stripJsx(content) {
   return content
     .replace(/^---\n[\s\S]*?\n---\n\n?/, '')
     .split(CODE)
-    .map((part, i) => (i % 2 ? part : part.replace(/<\/?[A-Z][a-zA-Z]*[^>]*>/g, '')))
+    .map((part, i) =>
+      i % 2 ? part : part.replace(/^import .* from .*$/gm, '').replace(/<\/?([A-Z][a-zA-Z]*|p)\b[^>]*>/g, tagToMarkdown)
+    )
     .join('')
     .replace(/\n{3,}/g, '\n\n')
     .trim();

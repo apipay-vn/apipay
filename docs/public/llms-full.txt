@@ -297,6 +297,21 @@ Once you are in, turn on two-factor authentication (2FA) or add a [passkey](/en/
 
 Open **Pricing** in the sidebar, fill in your phone number and address if asked, then click **Activate free**. The free plan needs no payment. You can upgrade to a paid plan at any time.
 
+| Quota Plan | Included Tx/mo | Bank accounts | Price/month |
+| --- | --- | --- | --- |
+| FREE | 60 | 2 | 0 VND |
+| QUOTA 200 | 200 | Multiple accounts | 70,000 VND |
+| QUOTA 400 | 400 | Multiple accounts | 128,000 VND |
+| QUOTA 600 | 600 | Multiple accounts | 180,000 VND |
+| QUOTA 1200 | 1,200 | Multiple accounts | 348,000 VND |
+| QUOTA 2500 | 2,500 | Multiple accounts | 700,000 VND |
+| QUOTA 5000 | 5,000 | Multiple accounts | 1,350,000 VND |
+| QUOTA 10000 | 10,000 | Multiple accounts | 2,500,000 VND |
+| QUOTA 20000 | 20,000 | Multiple accounts | 4,600,000 VND |
+| QUOTA 50000 | 50,000 | Multiple accounts | 10,500,000 VND |
+| QUOTA 100000 | 100,000 | Multiple accounts | 20,000,000 VND |
+| QUOTA 500000 | 500,000 | Multiple accounts | 75,000,000 VND |
+
 Plan details and how charges work: [Plans and Billing](/en/subscription).
 
 ---
@@ -387,6 +402,21 @@ ApiPay charges by the number of successful transactions per month. The **free pl
 You can keep or remove bank accounts linked before the limit changed, including accounts linked on a paid plan when you later switch to FREE. You can add a bank account on the free plan once you have zero existing connections.
 
 Listed prices are the amount you pay, VAT included. See every plan at [apipay.vn/pricing](https://apipay.vn/pricing).
+
+| Quota Plan | Included Tx/mo | Bank accounts | Price/month |
+| --- | --- | --- | --- |
+| FREE | 60 | 2 | 0 VND |
+| QUOTA 200 | 200 | Multiple accounts | 70,000 VND |
+| QUOTA 400 | 400 | Multiple accounts | 128,000 VND |
+| QUOTA 600 | 600 | Multiple accounts | 180,000 VND |
+| QUOTA 1200 | 1,200 | Multiple accounts | 348,000 VND |
+| QUOTA 2500 | 2,500 | Multiple accounts | 700,000 VND |
+| QUOTA 5000 | 5,000 | Multiple accounts | 1,350,000 VND |
+| QUOTA 10000 | 10,000 | Multiple accounts | 2,500,000 VND |
+| QUOTA 20000 | 20,000 | Multiple accounts | 4,600,000 VND |
+| QUOTA 50000 | 50,000 | Multiple accounts | 10,500,000 VND |
+| QUOTA 100000 | 100,000 | Multiple accounts | 20,000,000 VND |
+| QUOTA 500000 | 500,000 | Multiple accounts | 75,000,000 VND |
 
 ### Term discounts
 
