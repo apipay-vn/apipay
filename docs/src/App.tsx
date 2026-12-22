@@ -3,7 +3,7 @@ import {mdxComponents} from '@/components/MDXComponents';
 import {PageActions} from '@/components/PageActions';
 import {PageNavigation} from '@/components/PageNavigation';
 import ApiReferencePage from '@/pages/ApiReferencePage';
-import {getLocaleFromCookie} from '@/lib/i18n';
+import {getLocaleFromCookie, useLocale} from '@/lib/i18n';
 import {MDXProvider} from '@mdx-js/react';
 import {useEffect} from 'react';
 import {BrowserRouter, Navigate, Route, Routes, useLocation} from 'react-router-dom';
@@ -78,7 +78,8 @@ function DocPage({path, Component}: {path: string; Component: React.ComponentTyp
   );
 }
 
-function NotFound({locale}: {locale: string}) {
+function NotFound() {
+  const locale = useLocale();
   const text =
     locale === 'en'
       ? {
@@ -132,7 +133,6 @@ function getRouteDescription(frontmatter?: Record<string, unknown>) {
 }
 
 export default function App() {
-  const locale = getLocaleFromCookie();
   const routeMetadata = Object.fromEntries(
     allRoutes.map(({path, frontmatter}) => [
       path,
@@ -159,7 +159,7 @@ export default function App() {
                 handle={{title: getRouteTitle(frontmatter)}}
               />
             ))}
-            <Route path="*" element={<NotFound locale={locale} />} handle={{title: '404'}} />
+            <Route path="*" element={<NotFound />} handle={{title: '404'}} />
           </Route>
         </Routes>
       </MDXProvider>

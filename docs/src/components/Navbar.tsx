@@ -1,4 +1,5 @@
 import {LanguageSwitcher} from "@/components/language-switcher";
+import {useLocale} from "@/lib/i18n";
 import {useTheme} from "@/providers/ThemeProvider";
 import {LogoIcon} from "./LogoIcon";
 
@@ -9,6 +10,7 @@ interface NavbarProps {
 
 export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 	const {theme, toggleTheme} = useTheme();
+	const locale = useLocale();
 
 	return (
 		<header className="navbar">
@@ -31,7 +33,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 							/>
 						</svg>
 					</button>
-					<a href="/" className="navbar-logo">
+					<a href={`/${locale}`} className="navbar-logo">
 						<span className="navbar-logo-icon">
 							<LogoIcon />
 						</span>
@@ -58,7 +60,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 								strokeLinecap="round"
 							/>
 						</svg>
-						<span className="navbar-search-text">Tìm kiếm</span>
+						<span className="navbar-search-text">{locale === "en" ? "Search" : "Tìm kiếm"}</span>
 						<kbd className="navbar-search-kbd">⌘K</kbd>
 					</button>
 

@@ -1,3 +1,4 @@
+import {useLocale} from "@/lib/i18n";
 import {useCallback, useEffect, useState} from "react";
 import {useLocation} from "react-router-dom";
 
@@ -11,6 +12,7 @@ export function TableOfContents() {
 	const [headings, setHeadings] = useState<TocItem[]>([]);
 	const [activeId, setActiveId] = useState<string>("");
 	const location = useLocation();
+	const locale = useLocale();
 
 	// Extract headings from DOM
 	useEffect(() => {
@@ -66,7 +68,7 @@ export function TableOfContents() {
 
 	return (
 		<aside className="toc">
-			<h4 className="toc-title">Trên trang này</h4>
+			<h4 className="toc-title">{locale === "en" ? "On this page" : "Trên trang này"}</h4>
 			<nav className="toc-nav">
 				{headings.map((heading) => (
 					<a

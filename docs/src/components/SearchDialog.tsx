@@ -1,3 +1,4 @@
+import {useLocale} from "@/lib/i18n";
 import Fuse from "fuse.js";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {useNavigate} from "react-router-dom";
@@ -28,6 +29,7 @@ export function SearchDialog({isOpen, onClose, items}: SearchDialogProps) {
 	const [selectedIndex, setSelectedIndex] = useState(0);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const navigate = useNavigate();
+	const locale = useLocale();
 
 	const fuse = useRef(
 		new Fuse(items, searchOptions),
@@ -130,7 +132,7 @@ export function SearchDialog({isOpen, onClose, items}: SearchDialogProps) {
 						type="text"
 						className="search-input"
 						data-slot="input"
-						placeholder="Tìm kiếm tài liệu..."
+						placeholder={locale === "en" ? "Search docs..." : "Tìm kiếm tài liệu..."}
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
 					/>
@@ -160,7 +162,7 @@ export function SearchDialog({isOpen, onClose, items}: SearchDialogProps) {
 
 				{query && results.length === 0 && (
 					<div className="search-empty">
-						Không tìm thấy kết quả cho "{query}"
+						{locale === "en" ? "No results for" : "Không tìm thấy kết quả cho"} "{query}"
 					</div>
 				)}
 			</div>
