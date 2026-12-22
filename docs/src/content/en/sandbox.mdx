@@ -1,16 +1,61 @@
 ---
 title: Sandbox & Live Test
-description: Test payments and webhooks without real money
+description: Test a payment and its webhook on localhost, without real money or a tunnel
 ---
 
 # Sandbox & Live Test
 
 There are two ways to test before taking real payments:
 
+- **Sandbox**: a separate environment with test API keys, a test bank and test payment requests. Set it up [on your machine](#test-on-your-machine) with a few commands, or [in the dashboard](#sandbox).
 - **Live Test**: simulates a transaction on your real bank account and sends it to your real webhook. No money moves and your live data is untouched.
-- **Sandbox**: a separate environment with test API keys, a test bank and test payment requests.
 
 Both sign webhooks with the same `ApiPay-Signature` header as live.
+
+---
+
+## Test on your machine
+
+Place a test order on localhost, pay it, and watch your app mark it paid. No real bank, no real money, no tunnel.
+
+A coding agent can run every command here. You only sign up and approve the login.
+
+Before you start, [sign up](https://my.apipay.vn/en/sign-up) for ApiPay and verify your email. You also need Node.js 22 or later.
+
+1. Install the ApiPay CLI and log in. The command opens an approval page, prints its link and waits. Approve it within 5 minutes, in a browser where you are signed in to ApiPay. Agents: run it in the background and give the user the link.
+
+```bash
+npm install -g apipay
+apipay login --email you@example.com
+```
+
+2. In your project folder, create a test bank, a test API key and a test webhook. This writes `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` to `.env`. Make sure git ignores this file.
+
+```bash
+apipay sandbox
+```
+
+3. Start your app with that file. Node reads it with `node --env-file=.env server.js`; many frameworks read it by themselves. Then forward webhooks to your app, and keep this command running.
+
+```bash
+apipay listen --forward-to http://localhost:3000/webhooks/apipay
+```
+
+4. Place an order in your app. It creates a payment request and stores the `publicId`, which starts with `test_pr_`. Pay that request from another terminal.
+
+```bash
+apipay pay:simulate test_pr_...
+```
+
+`listen` shows `payment_request.completed` with `200`. Your app finds the order by `data.paymentRequest.publicId`, never by the transfer text, and marks it paid. The [sample handler](/en/quickstart#step-4-receive-the-webhook) does this for sandbox and live.
+
+Good to know:
+
+- One payment sends `transaction.in` and `payment_request.completed`. Mark the order paid from `payment_request.completed` only, and only when the event's `sandbox` flag matches your key: `ak_test_` means test.
+- `listen` sends each webhook once, and only for payments made while it runs. After an error or a missed payment, pay a new order.
+- No checkout yet? `apipay pay:create --sandbox --amount 10000 --content ORDER1` creates a payment request to pay. It belongs to no order, so it only shows that your endpoint answers.
+- To use another file than `.env`, add `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
+- With two-factor authentication or a passkey on your account, create the test key [in the dashboard](#sandbox). Put it in `.env` as `APIPAY_ACCESS_KEY` and `APIPAY_SECRET_KEY`, then run `apipay sandbox` for the rest.
 
 ---
 
@@ -56,12 +101,14 @@ You can clear your Live Test history at any time in the dashboard.
 
 Sandbox behaves like live, but no real money moves and your live data is never touched. No paid plan needed, just a verified email address.
 
+[Test on your machine](#test-on-your-machine) sets it up with one command. To do it in the dashboard instead:
+
 1. Open **Sandbox Mode** in the dashboard and switch the toggle to **Sandbox**. The dashboard now shows sandbox data only.
 2. Add a sandbox bank. Any choice links the same test bank.
 3. Create a test API key. Then register a webhook and tick `payment_request.completed` in **Events**.
 4. Call the API as usual with the test values below, then simulate a payment.
 
-Going live changes only these four values. The code stays the same.
+To go live, activate a [plan](/en/subscription), [connect your bank](/en/connect-banks) and put your app online with HTTPS. In your app, only these four values change. The code stays the same.
 
 | Value | Sandbox | Live |
 | ----- | ------- | ---- |
@@ -157,5 +204,7 @@ The transaction also has `publicId` and `status`, kept for older integrations. R
 
 ## Tips
 
-- Use [Webhook.site](https://webhook.site) or [ngrok](https://ngrok.com) to receive webhooks on a local machine.
+- `apipay listen` brings sandbox webhooks to your machine. To send a Live Test there, use a tunnel such as [ngrok](https://ngrok.com).
+- To look at a webhook before you write code, register a [Webhook.site](https://webhook.site) URL.
 - Sandbox redirects are not signed. Confirm test orders with the webhook.
+- Never sell with a test key. Anyone can press the test pay button and get a paid order.

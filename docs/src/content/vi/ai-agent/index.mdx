@@ -11,9 +11,9 @@ Trợ lý AI như Claude Code, Codex, Cursor, ChatGPT làm việc với ApiPay t
 
 Chị Lan bán hàng online. Chị muốn đơn được đánh dấu đã thanh toán ngay khi khách chuyển khoản.
 
-1. Chị cài **ApiPay Skill** vào Claude Code và nhờ: "Tự xác nhận đơn khi khách chuyển khoản." AI viết trang thanh toán và endpoint nhận webhook đúng chuẩn, chạy thử trên sandbox trước.
-2. Chị thêm **ApiPay MCP** để chính trợ lý đó xem được tài khoản: "Đơn ORDER123 đã thanh toán chưa?" hay "Tuần này có webhook nào gửi lỗi không?"
-3. Chị dùng **ApiPay CLI** để tạo thanh toán thử ngay trong terminal, rồi chạy `apipay webhooks:history <id>` để xem webhook đã gửi tới chưa.
+1. Chị cài **ApiPay Skill** vào Claude Code và nhờ: "Tự xác nhận đơn khi khách chuyển khoản." AI viết trang thanh toán và endpoint nhận webhook đúng chuẩn.
+2. AI chạy thử bằng **ApiPay CLI**: đặt một đơn trên máy chị, trả bằng tiền thử nghiệm và kiểm tra webhook đã đánh dấu đơn đã thanh toán. Chị Lan chỉ cần duyệt đăng nhập trên trình duyệt. Xem [Chạy thử trên máy của bạn](/vi/sandbox#chạy-thử-trên-máy-của-bạn).
+3. Chị thêm **ApiPay MCP** để chính trợ lý đó xem được tài khoản: "Đơn ORDER123 đã thanh toán chưa?" hay "Tuần này có webhook nào gửi lỗi không?"
 
 Bạn không phải chọn một. Dùng một, hai hay cả ba đều được.
 
@@ -23,7 +23,7 @@ Bạn không phải chọn một. Dùng một, hai hay cả ba đều được.
 | ------- | ------- | -------------------- |
 | [Skills](/vi/ai-agent/skills) | Để AI viết code tích hợp đúng chuẩn | Không |
 | [MCP Server](/vi/integrations/mcp) | Để AI đọc và quản lý dữ liệu ApiPay của bạn | Có, cần khóa API |
-| CLI (`npm i -g apipay`) | Chạy lệnh ApiPay trong terminal hoặc script | Có, `apipay login` |
+| [CLI](/vi/sandbox#chạy-thử-trên-máy-của-bạn) (`npm i -g apipay`) | Chạy thử thanh toán và webhook trên localhost, hoặc chạy lệnh ApiPay trong script | Có, `apipay login` |
 | [Vibe Code](/vi/integrations/vibe-code) | Sao chép prompt soạn sẵn, không cần cài gì | Có |
 
 ## An toàn
@@ -34,7 +34,7 @@ Bạn không phải chọn một. Dùng một, hai hay cả ba đều được.
 
 ## Tài liệu cho AI
 
-Trợ lý AI cũng đọc thẳng được tài liệu này:
+Trợ lý AI cũng đọc thẳng được tài liệu này. Khi viết tích hợp, bắt đầu với [Chạy thử trên máy của bạn](/vi/sandbox#chạy-thử-trên-máy-của-bạn).
 
 - [/llms-vi.txt](https://docs.apipay.vn/llms-vi.txt): danh sách mọi trang tiếng Việt ([tiếng Anh](https://docs.apipay.vn/llms.txt)).
 - [/llms-full.txt](https://docs.apipay.vn/llms-full.txt): toàn bộ tài liệu tiếng Anh trong một tệp.

@@ -7,7 +7,7 @@ description: Install the ApiPay skill so Claude, ChatGPT, Claude Code, Codex and
 
 The ApiPay skill teaches your AI assistant how to integrate ApiPay the right way. Ask "Confirm orders automatically when customers pay by bank transfer" and the AI knows the flow: create a payment request, send the customer to the payment page, verify the signed webhook, mark the order paid once.
 
-The skill is plain text instructions. It runs nothing on your computer and never reads your ApiPay account.
+The skill is plain text instructions, with no scripts inside. To test, the AI runs the [ApiPay CLI](/en/sandbox#test-on-your-machine) on your machine, and you approve its login in your browser.
 
 ## Install
 
@@ -31,7 +31,7 @@ npx skills add apipay-vn/apipay
 
 ## What the skill makes the AI do
 
-- Build and test in sandbox first, with a test key (`ak_test_...`). Live keys only when you say you are ready.
+- Build and test in sandbox first, with a test key (`ak_test_...`), until a webhook marks a test order paid on your machine. Live keys only when you say you are ready.
 - Keep API keys and webhook secrets on the server. Never in browser code, logs, commits or chat.
 - Verify the `ApiPay-Signature` header on every webhook.
 - Use `transactionId` so one payment never confirms an order twice.

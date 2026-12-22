@@ -179,10 +179,14 @@ const LLMS_HEADERS = {
 
 > ApiPay is a Vietnamese bank-transfer payment gateway API. This documentation covers integration, API reference, and guides. Add .md to any page URL for plain markdown.
 
+Building an integration? Start with "Test on your machine" in ${SITE_URL}/en/sandbox.md. It gives you test keys, a test bank and webhooks on localhost. The user only signs up and approves one login.
+
 `,
   vi: `# Tài liệu ApiPay
 
 > ApiPay là API cổng thanh toán qua chuyển khoản ngân hàng tại Việt Nam. Tài liệu gồm hướng dẫn tích hợp, API reference và hướng dẫn sử dụng. Thêm .md vào cuối địa chỉ trang để lấy markdown thuần.
+
+Đang viết tích hợp? Bắt đầu với "Chạy thử trên máy của bạn" trong ${SITE_URL}/vi/sandbox.md để có khóa thử nghiệm, ngân hàng thử nghiệm và webhook về localhost. Người dùng chỉ cần đăng ký và duyệt đăng nhập một lần.
 
 `,
 };
@@ -229,6 +233,8 @@ function generateLlmsFullTxt() {
   let output = `# ApiPay Documentation (Full Content)
 
 > ApiPay is a Vietnamese bank-transfer payment gateway API. This is the full documentation content for AI agents.
+
+Building an integration? Start with "Test on your machine" on the Sandbox & Live Test page below. It gives you test keys, a test bank and webhooks on localhost. The user only signs up and approves one login.
 
 `;
 

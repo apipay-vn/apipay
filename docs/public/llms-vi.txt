@@ -2,6 +2,8 @@
 
 > ApiPay là API cổng thanh toán qua chuyển khoản ngân hàng tại Việt Nam. Tài liệu gồm hướng dẫn tích hợp, API reference và hướng dẫn sử dụng. Thêm .md vào cuối địa chỉ trang để lấy markdown thuần.
 
+Đang viết tích hợp? Bắt đầu với "Chạy thử trên máy của bạn" trong https://docs.apipay.vn/vi/sandbox.md để có khóa thử nghiệm, ngân hàng thử nghiệm và webhook về localhost. Người dùng chỉ cần đăng ký và duyệt đăng nhập một lần.
+
 ## Getting Started
 
 - [Giới thiệu](https://docs.apipay.vn/vi.md): Tích hợp ApiPay vào hệ thống của bạn
@@ -12,7 +14,7 @@
 ## Banking & Payments
 
 - [Quản lý tài khoản ngân hàng](https://docs.apipay.vn/vi/banking.md): Kết nối và quản lý tài khoản ngân hàng Việt Nam để nhận thanh toán qua ApiPay
-- [Sandbox & Live Test](https://docs.apipay.vn/vi/sandbox.md): Kiểm thử thanh toán và webhook mà không cần tiền thật
+- [Sandbox & Live Test](https://docs.apipay.vn/vi/sandbox.md): Chạy thử thanh toán và webhook trên localhost, không cần tiền thật hay tunnel
 - [Hướng dẫn Dashboard](https://docs.apipay.vn/vi/dashboard.md): Cách dùng dashboard ApiPay để quản lý thanh toán, ngân hàng và tích hợp
 - [Cách kết nối ngân hàng](https://docs.apipay.vn/vi/connect-banks.md): Ngân hàng được hỗ trợ và cách liên kết tài khoản để nhận thanh toán qua ApiPay
 - [ApiPay Connect](https://docs.apipay.vn/vi/connect.md): Gửi link để khách hàng tự liên kết tài khoản ngân hàng nhận tiền, không cần đội kỹ thuật

@@ -2,6 +2,8 @@
 
 > ApiPay is a Vietnamese bank-transfer payment gateway API. This documentation covers integration, API reference, and guides. Add .md to any page URL for plain markdown.
 
+Building an integration? Start with "Test on your machine" in https://docs.apipay.vn/en/sandbox.md. It gives you test keys, a test bank and webhooks on localhost. The user only signs up and approves one login.
+
 ## Getting Started
 
 - [Introduction](https://docs.apipay.vn/en.md): Integrate ApiPay into your system
@@ -12,7 +14,7 @@
 ## Banking & Payments
 
 - [Bank Accounts](https://docs.apipay.vn/en/banking.md): Connect and manage your Vietnamese bank accounts to receive payments via ApiPay
-- [Sandbox & Live Test](https://docs.apipay.vn/en/sandbox.md): Test payments and webhooks without real money
+- [Sandbox & Live Test](https://docs.apipay.vn/en/sandbox.md): Test a payment and its webhook on localhost, without real money or a tunnel
 - [Dashboard Guide](https://docs.apipay.vn/en/dashboard.md): Navigate and use your ApiPay dashboard effectively
 - [Connect Banks](https://docs.apipay.vn/en/connect-banks.md): Supported banks and how to link your bank account to receive payments via ApiPay
 - [ApiPay Connect](https://docs.apipay.vn/en/connect.md): Let your customers link their own receiving bank accounts with a one-time link, no tech team needed

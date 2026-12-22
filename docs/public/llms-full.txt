@@ -2,6 +2,8 @@
 
 > ApiPay is a Vietnamese bank-transfer payment gateway API. This is the full documentation content for AI agents.
 
+Building an integration? Start with "Test on your machine" on the Sandbox & Live Test page below. It gives you test keys, a test bank and webhooks on localhost. The user only signs up and approves one login.
+
 ---
 
 ## Getting Started
@@ -59,6 +61,8 @@ Source: https://docs.apipay.vn/en/quickstart
 # Quick Start
 
 Create your first payment request with the API and receive a webhook when the customer pays. You need an active [plan](/en/subscription) (the free plan works) and at least one [connected bank account](/en/connect-banks).
+
+No bank yet, or working with a coding agent? Start with [Test on your machine](/en/sandbox#test-on-your-machine). A few commands give you test keys and a test bank, and bring the webhook to your localhost. Steps 3 and 4 below stay the same.
 
 ## Step 1: Get an API key
 
@@ -154,6 +158,7 @@ function isValidSignature(rawBody, signature, secret) {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
+// Put this route above app.use(express.json()): the signature needs the raw body
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
   if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
     return res.status(401).json({error: "Invalid signature"});
@@ -174,7 +179,11 @@ See [Webhooks](/en/api/webhooks#webhook-authentication) for the full payload and
 
 ## Test with sandbox
 
-Run the whole flow without real money:
+Run the whole flow without real money.
+
+**On your machine:** the ApiPay CLI creates the test bank, key and webhook, writes them to `.env` and sends each webhook to your localhost. No tunnel needed, and a coding agent can run it for you. Follow [Test on your machine](/en/sandbox#test-on-your-machine).
+
+**In the dashboard:**
 
 1. Turn on **Sandbox Mode** in the dashboard and add a sandbox bank. Any choice links the same test bank; its `publicId` starts with `test_bank_`.
 2. Create a test API key (starts with `ak_test_`).
@@ -192,11 +201,10 @@ The handler in step 4 marks the order paid because it runs on a test key. To go 
 
 ```javascript
 const API_BASE = "https://app.apipay.vn";
-const ACCESS_KEY = "your_access_key";
-const SECRET_KEY = "your_secret_key";
+const {APIPAY_ACCESS_KEY, APIPAY_SECRET_KEY, APIPAY_BANK_PUBLIC_ID} = process.env;
 
-async function createPaymentRequest(bankPublicId, amount, content) {
-  const auth = Buffer.from(`${ACCESS_KEY}:${SECRET_KEY}`).toString("base64");
+async function createPaymentRequest(amount, content) {
+  const auth = Buffer.from(`${APIPAY_ACCESS_KEY}:${APIPAY_SECRET_KEY}`).toString("base64");
 
   const response = await fetch(`${API_BASE}/v1/client/payment-requests`, {
     method: "POST",
@@ -204,14 +212,15 @@ async function createPaymentRequest(bankPublicId, amount, content) {
       Authorization: `Bearer ${auth}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({bankPublicId, amount, content}),
+    body: JSON.stringify({bankPublicId: APIPAY_BANK_PUBLIC_ID, amount, content}),
   });
+  if (!response.ok) throw new Error(`ApiPay request failed: ${response.status}`);
   const body = await response.json();
   return body.data;
 }
 
 async function main() {
-  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER001");
+  const payment = await createPaymentRequest("100000", "ORDER001");
   console.log("Payment link:", payment.payUrl);
 }
 
@@ -220,22 +229,26 @@ main();
 
 ```python
 import base64
+import os
+
 import requests
 
 API_BASE = 'https://app.apipay.vn'
-ACCESS_KEY = 'your_access_key'
-SECRET_KEY = 'your_secret_key'
+ACCESS_KEY = os.environ['APIPAY_ACCESS_KEY']
+SECRET_KEY = os.environ['APIPAY_SECRET_KEY']
+BANK_PUBLIC_ID = os.environ['APIPAY_BANK_PUBLIC_ID']
 
-def create_payment_request(bank_public_id: str, amount: str, content: str):
+def create_payment_request(amount: str, content: str):
   auth = base64.b64encode(f'{ACCESS_KEY}:{SECRET_KEY}'.encode()).decode()
   response = requests.post(
     f'{API_BASE}/v1/client/payment-requests',
-    json={'bankPublicId': bank_public_id, 'amount': amount, 'content': content},
+    json={'bankPublicId': BANK_PUBLIC_ID, 'amount': amount, 'content': content},
     headers={'Authorization': f'Bearer {auth}'},
   )
+  response.raise_for_status()
   return response.json()['data']
 
-payment = create_payment_request('bnk_abc123', '100000', 'ORDER001')
+payment = create_payment_request('100000', 'ORDER001')
 print('Payment link:', payment['payUrl'])
 ```
 
@@ -244,20 +257,20 @@ print('Payment link:', payment['payUrl'])
 
 use Illuminate\Support\Facades\Http;
 
-function createPaymentRequest(string $bankPublicId, string $amount, string $content): array
+function createPaymentRequest(string $amount, string $content): array
 {
-  $auth = base64_encode('your_access_key:your_secret_key');
+  $auth = base64_encode(env('APIPAY_ACCESS_KEY') . ':' . env('APIPAY_SECRET_KEY'));
 
   $response = Http::withToken($auth)->post('https://app.apipay.vn/v1/client/payment-requests', [
-    'bankPublicId' => $bankPublicId,
+    'bankPublicId' => env('APIPAY_BANK_PUBLIC_ID'),
     'amount' => $amount,
     'content' => $content,
-  ]);
+  ])->throw();
 
   return $response->json('data');
 }
 
-$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER001');
+$payment = createPaymentRequest('100000', 'ORDER001');
 echo 'Payment link: ' . $payment['payUrl'];
 ```
 
@@ -433,7 +446,7 @@ You pick a term at checkout. Before you confirm, you see the total, the discount
 
 - ApiPay alerts you at 80% and 100% of your monthly quota.
 - Transactions over the quota are charged to your **prepaid balance** at your plan's unit price. The free plan charges 380 VND per extra transaction.
-- Keep enough balance. When it runs out, you need to top up to keep using the service.
+- Keep enough balance. When it covers fewer than 100 more transactions, ApiPay warns you by email, in the dashboard and in the chat channels you connected. When it runs out, you need to top up to keep using the service.
 - Failed transactions are never charged.
 
 ---
@@ -461,14 +474,19 @@ During a running term you can only move to a higher plan. To downgrade, wait unt
 
 ## Top up your balance
 
-In the **Balance** card, click **Top up**, choose an amount and pay by QR transfer. The balance updates automatically. Click **View balance history** to see every credit and debit.
+1. In the **Balance** card, click **Top up**.
+2. Choose an amount. In the last month of your term, you can pick **Enough for the next renewal**.
+3. Pay by QR transfer and keep the transfer content unchanged.
+
+The balance updates automatically. If you send more than the amount shown, all of it goes to your balance. Click **View balance history** to see every credit and debit.
 
 ---
 
 ## Renewal
 
 - 3 days before your plan expires, ApiPay issues a renewal invoice for your last term, keeping its discount. You can change the term before paying.
-- Turn on **Auto-renew from balance** to have ApiPay pay renewal invoices from your balance. The balance must cover the whole invoice.
+- **Auto-renew from balance** is on by default: ApiPay pays the renewal invoice from your balance. The balance must cover the whole invoice.
+- If you have some balance but not enough, the reminder email shows the missing amount with a top-up button. Once that money arrives, the plan renews right away.
 - After the expiry date you get a 3-day grace period to pay. After that, the unpaid invoice is cancelled and the service is restricted.
 
 All invoices are under **Invoices** in the sidebar.
@@ -548,10 +566,55 @@ Source: https://docs.apipay.vn/en/sandbox
 
 There are two ways to test before taking real payments:
 
+- **Sandbox**: a separate environment with test API keys, a test bank and test payment requests. Set it up [on your machine](#test-on-your-machine) with a few commands, or [in the dashboard](#sandbox).
 - **Live Test**: simulates a transaction on your real bank account and sends it to your real webhook. No money moves and your live data is untouched.
-- **Sandbox**: a separate environment with test API keys, a test bank and test payment requests.
 
 Both sign webhooks with the same `ApiPay-Signature` header as live.
+
+---
+
+## Test on your machine
+
+Place a test order on localhost, pay it, and watch your app mark it paid. No real bank, no real money, no tunnel.
+
+A coding agent can run every command here. You only sign up and approve the login.
+
+Before you start, [sign up](https://my.apipay.vn/en/sign-up) for ApiPay and verify your email. You also need Node.js 22 or later.
+
+1. Install the ApiPay CLI and log in. The command opens an approval page, prints its link and waits. Approve it within 5 minutes, in a browser where you are signed in to ApiPay. Agents: run it in the background and give the user the link.
+
+```bash
+npm install -g apipay
+apipay login --email you@example.com
+```
+
+2. In your project folder, create a test bank, a test API key and a test webhook. This writes `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` to `.env`. Make sure git ignores this file.
+
+```bash
+apipay sandbox
+```
+
+3. Start your app with that file. Node reads it with `node --env-file=.env server.js`; many frameworks read it by themselves. Then forward webhooks to your app, and keep this command running.
+
+```bash
+apipay listen --forward-to http://localhost:3000/webhooks/apipay
+```
+
+4. Place an order in your app. It creates a payment request and stores the `publicId`, which starts with `test_pr_`. Pay that request from another terminal.
+
+```bash
+apipay pay:simulate test_pr_...
+```
+
+`listen` shows `payment_request.completed` with `200`. Your app finds the order by `data.paymentRequest.publicId`, never by the transfer text, and marks it paid. The [sample handler](/en/quickstart#step-4-receive-the-webhook) does this for sandbox and live.
+
+Good to know:
+
+- One payment sends `transaction.in` and `payment_request.completed`. Mark the order paid from `payment_request.completed` only, and only when the event's `sandbox` flag matches your key: `ak_test_` means test.
+- `listen` sends each webhook once, and only for payments made while it runs. After an error or a missed payment, pay a new order.
+- No checkout yet? `apipay pay:create --sandbox --amount 10000 --content ORDER1` creates a payment request to pay. It belongs to no order, so it only shows that your endpoint answers.
+- To use another file than `.env`, add `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
+- With two-factor authentication or a passkey on your account, create the test key [in the dashboard](#sandbox). Put it in `.env` as `APIPAY_ACCESS_KEY` and `APIPAY_SECRET_KEY`, then run `apipay sandbox` for the rest.
 
 ---
 
@@ -597,12 +660,14 @@ You can clear your Live Test history at any time in the dashboard.
 
 Sandbox behaves like live, but no real money moves and your live data is never touched. No paid plan needed, just a verified email address.
 
+[Test on your machine](#test-on-your-machine) sets it up with one command. To do it in the dashboard instead:
+
 1. Open **Sandbox Mode** in the dashboard and switch the toggle to **Sandbox**. The dashboard now shows sandbox data only.
 2. Add a sandbox bank. Any choice links the same test bank.
 3. Create a test API key. Then register a webhook and tick `payment_request.completed` in **Events**.
 4. Call the API as usual with the test values below, then simulate a payment.
 
-Going live changes only these four values. The code stays the same.
+To go live, activate a [plan](/en/subscription), [connect your bank](/en/connect-banks) and put your app online with HTTPS. In your app, only these four values change. The code stays the same.
 
 | Value | Sandbox | Live |
 | ----- | ------- | ---- |
@@ -698,8 +763,10 @@ The transaction also has `publicId` and `status`, kept for older integrations. R
 
 ## Tips
 
-- Use [Webhook.site](https://webhook.site) or [ngrok](https://ngrok.com) to receive webhooks on a local machine.
+- `apipay listen` brings sandbox webhooks to your machine. To send a Live Test there, use a tunnel such as [ngrok](https://ngrok.com).
+- To look at a webhook before you write code, register a [Webhook.site](https://webhook.site) URL.
 - Sandbox redirects are not signed. Confirm test orders with the webhook.
+- Never sell with a test key. Anyone can press the test pay button and get a paid order.
 
 ### Dashboard Guide
 
@@ -1661,7 +1728,8 @@ Open **Integrations > Web App > Vibe Code** in the dashboard to generate the pro
 1. In the ApiPay dashboard, open **Integrations > Web App > Vibe Code**.
 2. Select the default bank account for payment requests.
 3. Copy the prompt and paste it into your AI coding assistant.
-4. Provide `accessKey` and `secretKey` as environment variables, never in the prompt or source code.
+4. Approve the login when the assistant asks. It then creates a test key and tests a payment [on your machine](/en/sandbox#test-on-your-machine).
+5. To go live, put your live keys in environment variables, never in the prompt or source code.
 
 ## What the Prompt Asks For
 
@@ -1669,6 +1737,7 @@ Open **Integrations > Web App > Vibe Code** in the dashboard to generate the pro
 - Create payment requests through the ApiPay API.
 - Redirect customers to the returned `payUrl`.
 - Add an endpoint that receives payment webhooks.
+- Pay a test order on localhost, and finish only when the webhook marks it paid.
 
 ## Verify the Integration
 
@@ -2015,9 +2084,9 @@ AI assistants such as Claude Code, Codex, Cursor and ChatGPT can work with ApiPa
 
 Lan runs an online shop. She wants an order to be marked paid as soon as the customer transfers money.
 
-1. She installs the **ApiPay Skill** in Claude Code and asks: "Confirm orders automatically when customers pay by bank transfer." The AI writes the checkout and the webhook endpoint the safe way, and tests everything in sandbox first.
-2. She adds the **ApiPay MCP** so the same assistant can look at her account: "Did order ORDER123 get paid?" or "Show this week's failed webhooks."
-3. She uses the **ApiPay CLI** to create a test payment from the terminal, then `apipay webhooks:history <id>` to check the webhook was delivered.
+1. She installs the **ApiPay Skill** in Claude Code and asks: "Confirm orders automatically when customers pay by bank transfer." The AI writes the checkout and the webhook endpoint the safe way.
+2. The AI tests it with the **ApiPay CLI**: it places an order on her machine, pays it with test money and checks that the webhook marks it paid. Lan only approves the login in her browser. See [Test on your machine](/en/sandbox#test-on-your-machine).
+3. She adds the **ApiPay MCP** so the same assistant can look at her account: "Did order ORDER123 get paid?" or "Show this week's failed webhooks."
 
 You do not have to pick one. Use one, two or all three.
 
@@ -2027,7 +2096,7 @@ You do not have to pick one. Use one, two or all three.
 | ---- | --------- | ----------------------- |
 | [Skills](/en/ai-agent/skills) | Let the AI write integration code correctly | No |
 | [MCP Server](/en/integrations/mcp) | Let the AI read and manage your ApiPay data | Yes, an API key |
-| CLI (`npm i -g apipay`) | Run ApiPay commands in a terminal or script | Yes, `apipay login` |
+| [CLI](/en/sandbox#test-on-your-machine) (`npm i -g apipay`) | Test a payment and its webhook on localhost, or run ApiPay commands in a script | Yes, `apipay login` |
 | [Vibe Code](/en/integrations/vibe-code) | Copy a ready-made prompt, nothing to install | Yes |
 
 ## Safety
@@ -2038,7 +2107,7 @@ You do not have to pick one. Use one, two or all three.
 
 ## Docs for AI
 
-Assistants can also read these docs directly:
+Assistants can also read these docs directly. To build an integration, start with [Test on your machine](/en/sandbox#test-on-your-machine).
 
 - [/llms.txt](https://docs.apipay.vn/llms.txt): list of every page, in English ([Vietnamese](https://docs.apipay.vn/llms-vi.txt)).
 - [/llms-full.txt](https://docs.apipay.vn/llms-full.txt): all English docs in one file.
@@ -2052,7 +2121,7 @@ Source: https://docs.apipay.vn/en/ai-agent/skills
 
 The ApiPay skill teaches your AI assistant how to integrate ApiPay the right way. Ask "Confirm orders automatically when customers pay by bank transfer" and the AI knows the flow: create a payment request, send the customer to the payment page, verify the signed webhook, mark the order paid once.
 
-The skill is plain text instructions. It runs nothing on your computer and never reads your ApiPay account.
+The skill is plain text instructions, with no scripts inside. To test, the AI runs the [ApiPay CLI](/en/sandbox#test-on-your-machine) on your machine, and you approve its login in your browser.
 
 ## Install
 
@@ -2076,7 +2145,7 @@ npx skills add apipay-vn/apipay
 
 ## What the skill makes the AI do
 
-- Build and test in sandbox first, with a test key (`ak_test_...`). Live keys only when you say you are ready.
+- Build and test in sandbox first, with a test key (`ak_test_...`), until a webhook marks a test order paid on your machine. Live keys only when you say you are ready.
 - Keep API keys and webhook secrets on the server. Never in browser code, logs, commits or chat.
 - Verify the `ApiPay-Signature` header on every webhook.
 - Use `transactionId` so one payment never confirms an order twice.
@@ -2998,6 +3067,7 @@ function isValidSignature(rawBody, signature, secret) {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
+// Put this route above app.use(express.json()): the signature needs the raw body
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
   if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
     return res.status(401).json({error: "Invalid signature"});

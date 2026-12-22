@@ -11,9 +11,9 @@ AI assistants such as Claude Code, Codex, Cursor and ChatGPT can work with ApiPa
 
 Lan runs an online shop. She wants an order to be marked paid as soon as the customer transfers money.
 
-1. She installs the **ApiPay Skill** in Claude Code and asks: "Confirm orders automatically when customers pay by bank transfer." The AI writes the checkout and the webhook endpoint the safe way, and tests everything in sandbox first.
-2. She adds the **ApiPay MCP** so the same assistant can look at her account: "Did order ORDER123 get paid?" or "Show this week's failed webhooks."
-3. She uses the **ApiPay CLI** to create a test payment from the terminal, then `apipay webhooks:history <id>` to check the webhook was delivered.
+1. She installs the **ApiPay Skill** in Claude Code and asks: "Confirm orders automatically when customers pay by bank transfer." The AI writes the checkout and the webhook endpoint the safe way.
+2. The AI tests it with the **ApiPay CLI**: it places an order on her machine, pays it with test money and checks that the webhook marks it paid. Lan only approves the login in her browser. See [Test on your machine](/en/sandbox#test-on-your-machine).
+3. She adds the **ApiPay MCP** so the same assistant can look at her account: "Did order ORDER123 get paid?" or "Show this week's failed webhooks."
 
 You do not have to pick one. Use one, two or all three.
 
@@ -23,7 +23,7 @@ You do not have to pick one. Use one, two or all three.
 | ---- | --------- | ----------------------- |
 | [Skills](/en/ai-agent/skills) | Let the AI write integration code correctly | No |
 | [MCP Server](/en/integrations/mcp) | Let the AI read and manage your ApiPay data | Yes, an API key |
-| CLI (`npm i -g apipay`) | Run ApiPay commands in a terminal or script | Yes, `apipay login` |
+| [CLI](/en/sandbox#test-on-your-machine) (`npm i -g apipay`) | Test a payment and its webhook on localhost, or run ApiPay commands in a script | Yes, `apipay login` |
 | [Vibe Code](/en/integrations/vibe-code) | Copy a ready-made prompt, nothing to install | Yes |
 
 ## Safety
@@ -34,7 +34,7 @@ You do not have to pick one. Use one, two or all three.
 
 ## Docs for AI
 
-Assistants can also read these docs directly:
+Assistants can also read these docs directly. To build an integration, start with [Test on your machine](/en/sandbox#test-on-your-machine).
 
 - [/llms.txt](https://docs.apipay.vn/llms.txt): list of every page, in English ([Vietnamese](https://docs.apipay.vn/llms-vi.txt)).
 - [/llms-full.txt](https://docs.apipay.vn/llms-full.txt): all English docs in one file.

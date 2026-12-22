@@ -23,7 +23,8 @@ Open **Integrations > Web App > Vibe Code** in the dashboard to generate the pro
 1. In the ApiPay dashboard, open **Integrations > Web App > Vibe Code**.
 2. Select the default bank account for payment requests.
 3. Copy the prompt and paste it into your AI coding assistant.
-4. Provide `accessKey` and `secretKey` as environment variables, never in the prompt or source code.
+4. Approve the login when the assistant asks. It then creates a test key and tests a payment [on your machine](/en/sandbox#test-on-your-machine).
+5. To go live, put your live keys in environment variables, never in the prompt or source code.
 
 ## What the Prompt Asks For
 
@@ -31,6 +32,7 @@ Open **Integrations > Web App > Vibe Code** in the dashboard to generate the pro
 - Create payment requests through the ApiPay API.
 - Redirect customers to the returned `payUrl`.
 - Add an endpoint that receives payment webhooks.
+- Pay a test order on localhost, and finish only when the webhook marks it paid.
 
 ## Verify the Integration
 

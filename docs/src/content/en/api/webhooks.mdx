@@ -202,6 +202,7 @@ function isValidSignature(rawBody, signature, secret) {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
+// Put this route above app.use(express.json()): the signature needs the raw body
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
   if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
     return res.status(401).json({error: "Invalid signature"});

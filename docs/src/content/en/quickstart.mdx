@@ -7,6 +7,10 @@ description: Create your first payment link and receive a webhook with ApiPay
 
 Create your first payment request with the API and receive a webhook when the customer pays. You need an active [plan](/en/subscription) (the free plan works) and at least one [connected bank account](/en/connect-banks).
 
+<Callout type="tip">
+No bank yet, or working with a coding agent? Start with [Test on your machine](/en/sandbox#test-on-your-machine). A few commands give you test keys and a test bank, and bring the webhook to your localhost. Steps 3 and 4 below stay the same.
+</Callout>
+
 ## Step 1: Get an API key
 
 In [my.apipay.vn](https://my.apipay.vn), open **Integrations → Web App → API Keys** and create a key. You get:
@@ -101,6 +105,7 @@ function isValidSignature(rawBody, signature, secret) {
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
+// Put this route above app.use(express.json()): the signature needs the raw body
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
   if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
     return res.status(401).json({error: "Invalid signature"});
@@ -121,7 +126,11 @@ See [Webhooks](/en/api/webhooks#webhook-authentication) for the full payload and
 
 ## Test with sandbox
 
-Run the whole flow without real money:
+Run the whole flow without real money.
+
+**On your machine:** the ApiPay CLI creates the test bank, key and webhook, writes them to `.env` and sends each webhook to your localhost. No tunnel needed, and a coding agent can run it for you. Follow [Test on your machine](/en/sandbox#test-on-your-machine).
+
+**In the dashboard:**
 
 1. Turn on **Sandbox Mode** in the dashboard and add a sandbox bank. Any choice links the same test bank; its `publicId` starts with `test_bank_`.
 2. Create a test API key (starts with `ak_test_`).
@@ -140,11 +149,10 @@ The handler in step 4 marks the order paid because it runs on a test key. To go 
 <CodeTabs>
 ```javascript
 const API_BASE = "https://app.apipay.vn";
-const ACCESS_KEY = "your_access_key";
-const SECRET_KEY = "your_secret_key";
+const {APIPAY_ACCESS_KEY, APIPAY_SECRET_KEY, APIPAY_BANK_PUBLIC_ID} = process.env;
 
-async function createPaymentRequest(bankPublicId, amount, content) {
-  const auth = Buffer.from(`${ACCESS_KEY}:${SECRET_KEY}`).toString("base64");
+async function createPaymentRequest(amount, content) {
+  const auth = Buffer.from(`${APIPAY_ACCESS_KEY}:${APIPAY_SECRET_KEY}`).toString("base64");
 
   const response = await fetch(`${API_BASE}/v1/client/payment-requests`, {
     method: "POST",
@@ -152,14 +160,15 @@ async function createPaymentRequest(bankPublicId, amount, content) {
       Authorization: `Bearer ${auth}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({bankPublicId, amount, content}),
+    body: JSON.stringify({bankPublicId: APIPAY_BANK_PUBLIC_ID, amount, content}),
   });
+  if (!response.ok) throw new Error(`ApiPay request failed: ${response.status}`);
   const body = await response.json();
   return body.data;
 }
 
 async function main() {
-  const payment = await createPaymentRequest("bnk_abc123", "100000", "ORDER001");
+  const payment = await createPaymentRequest("100000", "ORDER001");
   console.log("Payment link:", payment.payUrl);
 }
 
@@ -168,24 +177,28 @@ main();
 
 ```python
 import base64
+import os
+
 import requests
 
 API_BASE = 'https://app.apipay.vn'
-ACCESS_KEY = 'your_access_key'
-SECRET_KEY = 'your_secret_key'
+ACCESS_KEY = os.environ['APIPAY_ACCESS_KEY']
+SECRET_KEY = os.environ['APIPAY_SECRET_KEY']
+BANK_PUBLIC_ID = os.environ['APIPAY_BANK_PUBLIC_ID']
 
 
-def create_payment_request(bank_public_id: str, amount: str, content: str):
+def create_payment_request(amount: str, content: str):
   auth = base64.b64encode(f'{ACCESS_KEY}:{SECRET_KEY}'.encode()).decode()
   response = requests.post(
     f'{API_BASE}/v1/client/payment-requests',
-    json={'bankPublicId': bank_public_id, 'amount': amount, 'content': content},
+    json={'bankPublicId': BANK_PUBLIC_ID, 'amount': amount, 'content': content},
     headers={'Authorization': f'Bearer {auth}'},
   )
+  response.raise_for_status()
   return response.json()['data']
 
 
-payment = create_payment_request('bnk_abc123', '100000', 'ORDER001')
+payment = create_payment_request('100000', 'ORDER001')
 print('Payment link:', payment['payUrl'])
 ```
 
@@ -194,20 +207,20 @@ print('Payment link:', payment['payUrl'])
 
 use Illuminate\Support\Facades\Http;
 
-function createPaymentRequest(string $bankPublicId, string $amount, string $content): array
+function createPaymentRequest(string $amount, string $content): array
 {
-  $auth = base64_encode('your_access_key:your_secret_key');
+  $auth = base64_encode(env('APIPAY_ACCESS_KEY') . ':' . env('APIPAY_SECRET_KEY'));
 
   $response = Http::withToken($auth)->post('https://app.apipay.vn/v1/client/payment-requests', [
-    'bankPublicId' => $bankPublicId,
+    'bankPublicId' => env('APIPAY_BANK_PUBLIC_ID'),
     'amount' => $amount,
     'content' => $content,
-  ]);
+  ])->throw();
 
   return $response->json('data');
 }
 
-$payment = createPaymentRequest('bnk_abc123', '100000', 'ORDER001');
+$payment = createPaymentRequest('100000', 'ORDER001');
 echo 'Payment link: ' . $payment['payUrl'];
 ```
 </CodeTabs>

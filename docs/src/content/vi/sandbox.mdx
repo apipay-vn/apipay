@@ -1,16 +1,61 @@
 ---
 title: Sandbox & Live Test
-description: Kiểm thử thanh toán và webhook mà không cần tiền thật
+description: Chạy thử thanh toán và webhook trên localhost, không cần tiền thật hay tunnel
 ---
 
 # Sandbox & Live Test
 
 Có hai cách kiểm thử trước khi nhận tiền thật:
 
+- **Sandbox**: môi trường riêng với khóa API thử nghiệm, ngân hàng thử nghiệm và yêu cầu thanh toán thử nghiệm. Thiết lập [trên máy của bạn](#chạy-thử-trên-máy-của-bạn) bằng vài lệnh, hoặc [trong dashboard](#sandbox).
 - **Live Test**: giả lập một giao dịch trên tài khoản ngân hàng thật của bạn và gửi tới webhook thật. Không có tiền chuyển đi, dữ liệu thật không bị ảnh hưởng.
-- **Sandbox**: môi trường riêng với khóa API thử nghiệm, ngân hàng thử nghiệm và yêu cầu thanh toán thử nghiệm.
 
 Cả hai đều ký webhook bằng header `ApiPay-Signature` giống môi trường thật.
+
+---
+
+## Chạy thử trên máy của bạn
+
+Đặt một đơn thử trên localhost, thanh toán, rồi xem ứng dụng của bạn tự đánh dấu đơn đã thanh toán. Không cần ngân hàng thật, tiền thật hay tunnel.
+
+Agent lập trình chạy được mọi lệnh ở đây. Bạn chỉ cần đăng ký tài khoản và duyệt đăng nhập.
+
+Trước khi bắt đầu, [đăng ký](https://my.apipay.vn/vi/sign-up) ApiPay và xác minh email. Máy cần có Node.js 22 trở lên.
+
+1. Cài ApiPay CLI và đăng nhập. Lệnh này mở trang duyệt, in ra đường dẫn và chờ. Hãy duyệt trong vòng 5 phút, trên trình duyệt đang đăng nhập ApiPay. Dành cho agent: chạy lệnh ở chế độ nền và đưa đường dẫn cho người dùng.
+
+```bash
+npm install -g apipay
+apipay login --email you@example.com
+```
+
+2. Trong thư mục dự án, tạo ngân hàng thử nghiệm, khóa API thử nghiệm và webhook thử nghiệm. Lệnh này ghi `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` và `APIPAY_WEBHOOK_SECRET` vào `.env`. Đảm bảo git bỏ qua tệp này.
+
+```bash
+apipay sandbox
+```
+
+3. Chạy ứng dụng của bạn với tệp đó. Node đọc bằng `node --env-file=.env server.js`; nhiều framework tự đọc. Sau đó chuyển tiếp webhook tới ứng dụng và giữ lệnh này chạy.
+
+```bash
+apipay listen --forward-to http://localhost:3000/webhooks/apipay
+```
+
+4. Đặt một đơn trong ứng dụng của bạn. Ứng dụng tạo yêu cầu thanh toán và lưu `publicId`, bắt đầu bằng `test_pr_`. Thanh toán yêu cầu đó từ một terminal khác.
+
+```bash
+apipay pay:simulate test_pr_...
+```
+
+`listen` hiện `payment_request.completed` kèm `200`. Ứng dụng tìm đơn theo `data.paymentRequest.publicId`, không theo nội dung chuyển khoản, rồi đánh dấu đơn đã thanh toán. [Đoạn code mẫu](/vi/quickstart#bước-4-nhận-webhook) làm việc này cho cả sandbox và môi trường thật.
+
+Cần biết:
+
+- Một lần thanh toán gửi `transaction.in` và `payment_request.completed`. Chỉ đánh dấu đơn đã thanh toán từ `payment_request.completed`, và chỉ khi cờ `sandbox` của sự kiện khớp với khóa đang dùng: `ak_test_` là khóa thử nghiệm.
+- `listen` gửi mỗi webhook một lần, và chỉ với các khoản thanh toán diễn ra khi lệnh đang chạy. Nếu có lỗi hoặc bị lỡ, hãy thanh toán một đơn mới.
+- Chưa có trang thanh toán? `apipay pay:create --sandbox --amount 10000 --content ORDER1` tạo một yêu cầu thanh toán để thử. Yêu cầu này không thuộc đơn nào, nên chỉ cho biết endpoint của bạn có phản hồi.
+- Muốn dùng tệp khác `.env`, thêm `--env-path .env.local` vào `sandbox`, `listen` và `pay:create`.
+- Nếu tài khoản bật xác thực hai lớp hoặc có passkey, hãy tạo khóa thử nghiệm [trong dashboard](#sandbox). Đặt khóa vào `.env` với tên `APIPAY_ACCESS_KEY` và `APIPAY_SECRET_KEY`, rồi chạy `apipay sandbox` để tạo phần còn lại.
 
 ---
 
@@ -56,12 +101,14 @@ Bạn có thể xóa lịch sử Live Test bất cứ lúc nào trong dashboard.
 
 Sandbox hoạt động như môi trường thật nhưng không có tiền thật và không chạm tới dữ liệu thật. Không cần gói trả phí, chỉ cần email đã xác minh.
 
+[Chạy thử trên máy của bạn](#chạy-thử-trên-máy-của-bạn) thiết lập sẵn bằng một lệnh. Nếu muốn làm trong dashboard:
+
 1. Mở **Chế độ Sandbox** trong dashboard và gạt sang **Sandbox**. Dashboard lúc này chỉ hiển thị dữ liệu sandbox.
 2. Thêm ngân hàng sandbox. Chọn ngân hàng nào cũng liên kết cùng một ngân hàng thử nghiệm.
 3. Tạo khóa API thử nghiệm. Sau đó đăng ký webhook và chọn `payment_request.completed` ở phần **Sự kiện**.
 4. Gọi API như bình thường bằng các giá trị thử nghiệm bên dưới, rồi giả lập thanh toán.
 
-Khi chạy thật, chỉ đổi bốn giá trị này. Code giữ nguyên.
+Để chạy thật, hãy kích hoạt [gói dịch vụ](/vi/subscription), [kết nối ngân hàng](/vi/connect-banks) và đưa ứng dụng lên mạng với HTTPS. Trong ứng dụng, chỉ đổi bốn giá trị này. Code giữ nguyên.
 
 | Giá trị | Sandbox | Chạy thật |
 | ------- | ------- | --------- |
@@ -157,5 +204,7 @@ Giao dịch còn có `publicId` và `status`, giữ lại cho các tích hợp c
 
 ## Mẹo
 
-- Dùng [Webhook.site](https://webhook.site) hoặc [ngrok](https://ngrok.com) để nhận webhook trên máy của bạn.
+- `apipay listen` đưa webhook sandbox về máy của bạn. Để gửi Live Test về máy, dùng tunnel như [ngrok](https://ngrok.com).
+- Muốn xem webhook trước khi viết code, đăng ký một URL [Webhook.site](https://webhook.site).
 - Redirect trong sandbox không có chữ ký. Xác nhận đơn thử nghiệm bằng webhook.
+- Đừng bán hàng bằng khóa thử nghiệm. Ai cũng bấm được nút thanh toán thử và có đơn đã thanh toán.

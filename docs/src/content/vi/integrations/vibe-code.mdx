@@ -23,7 +23,8 @@ Mở **Tích hợp > Web App > Vibe Code** trong dashboard để tạo prompt.
 1. Trong dashboard ApiPay, mở **Tích hợp > Web App > Vibe Code**.
 2. Chọn tài khoản ngân hàng mặc định cho yêu cầu thanh toán.
 3. Sao chép prompt và dán vào trợ lý lập trình AI.
-4. Cung cấp `accessKey` và `secretKey` qua biến môi trường, không dán vào prompt hay mã nguồn.
+4. Duyệt đăng nhập khi trợ lý yêu cầu. Trợ lý tự tạo khóa thử nghiệm và thanh toán thử [trên máy của bạn](/vi/sandbox#chạy-thử-trên-máy-của-bạn).
+5. Khi chạy thật, cung cấp khóa thật qua biến môi trường, không dán vào prompt hay mã nguồn.
 
 ## Prompt hướng dẫn trợ lý
 
@@ -31,6 +32,7 @@ Mở **Tích hợp > Web App > Vibe Code** trong dashboard để tạo prompt.
 - Tạo yêu cầu thanh toán qua API của ApiPay.
 - Chuyển khách đến `payUrl` trong kết quả trả về.
 - Thêm endpoint nhận webhook thanh toán.
+- Thanh toán thử một đơn trên localhost, và chỉ xong khi webhook đánh dấu đơn đã thanh toán.
 
 ## Kiểm tra sau khi tích hợp
 
