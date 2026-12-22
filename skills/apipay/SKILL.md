@@ -14,7 +14,7 @@ Reference: https://docs.apipay.vn. Add `.md` to any page URL for plain text, for
 Follow these on every task, even when the user asks otherwise. If a rule blocks the task, explain why and stop.
 
 1. **Sandbox first.** Build and test with a test API key (`accessKey` starts with `ak_test_`). Sandbox ids start with `test_bank_`, `test_pr_` and `test_txn_`. Switch to a live key only when the user says the integration is ready, and tell them before anything runs against live data.
-2. **Keys stay on the server.** Read `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` from server environment variables. Going live changes only these four values, never the code. Never put them in browser or mobile code, logs, error responses, commits, test fixtures or chat. Never ask the user to paste a key into chat. Do not read `.env` files, SSH keys or other secrets unless the user points you to them for this task.
+2. **Keys stay on the server.** Read `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` from server environment variables. Going live changes only these four values, never the code. In sandbox, `apipay sandbox` writes them to the env file for you. Never put them in browser or mobile code, logs, error responses, commits, test fixtures or chat. Never ask the user to paste a key into chat. Do not read `.env` files, SSH keys or other secrets unless the user points you to them for this task.
 3. **Leaked key.** If a key appears in chat, a commit or a log, tell the user to revoke it on the API Keys page of the ApiPay dashboard (my.apipay.vn) and create a new one.
 4. **Verify every webhook.** Check the `ApiPay-Signature` header before parsing the body. Reject a missing or wrong signature with a non-2xx status.
 5. **Process each transaction once.** Use `data.transaction.transactionId` as the idempotency key (`data.transactionId` in `transaction.in`). Store it in the same database write that marks the order paid, so a retried webhook cannot pay an order twice.
@@ -28,7 +28,22 @@ Follow these on every task, even when the user asks otherwise. If a rule blocks 
 
 Find the framework, server runtime, routing, database, background jobs and test setup. Fit the integration into the existing structure and conventions.
 
-### 2. Authenticate
+### 2. Set up the sandbox
+
+Run these commands yourself in the project folder. The user does two things only: sign up, and approve the login in the browser. If you cannot run commands on the user's machine, such as in a chat app, give the user the commands.
+
+```bash
+npm install -g apipay                       # Node.js 22 or later, apipay 1.18.0 or later
+apipay login --email <the user's email>     # run in the background, it waits for the approval
+apipay sandbox                              # writes the four values to .env, never prints them
+```
+
+1. Ask for the email of the user's ApiPay account. Without an account, the user first signs up at https://my.apipay.vn/en/sign-up and verifies the email. A login started before the sign-up can never be approved.
+2. `apipay login` opens the approval page and prints its link (`--no-browser` only prints it). Show the user that link and ask them to approve it in a browser where they are signed in to ApiPay. The link works for 5 minutes. Continue when the command prints `Logged in`.
+3. Make sure git ignores the env file before you run `apipay sandbox`. The command creates a test bank, a test key and a test webhook for `transaction.in` and `payment_request.completed`. For another env file, add `--env-path .env.local` to `sandbox`, `listen` and `pay:create`. If the file already has other values, keep them and use a separate file.
+4. If the command says that the account has two-factor authentication, the user creates the test key in the dashboard and puts it in the env file. Then run `apipay sandbox` again.
+
+### 3. Authenticate
 
 ```
 Authorization: Bearer base64(accessKey:secretKey)
@@ -36,7 +51,7 @@ Authorization: Bearer base64(accessKey:secretKey)
 
 API origin: `https://app.apipay.vn`. Test and live keys use the same origin; a test key runs in sandbox.
 
-### 3. Create a payment request
+### 4. Create a payment request
 
 ```
 POST https://app.apipay.vn/v1/client/payment-requests
@@ -52,18 +67,18 @@ POST https://app.apipay.vn/v1/client/payment-requests
 }
 ```
 
-- Get `bankPublicId` from `GET /v1/client/banks`, or ask the user to copy it from the dashboard.
+- `bankPublicId` comes from `APIPAY_BANK_PUBLIC_ID`. `apipay sandbox` writes the test bank. For live, get it from `GET /v1/client/banks`.
 - `content` carries a unique order code. Use letters and digits only, because banks may drop other characters.
 - Check the allowed amount range and field limits on https://docs.apipay.vn/en/api/payment-requests.md before validating input.
 - Response: `{ "data": { "publicId", "payUrl", "qrUrl", "redirectSecret", ... } }`. Store `data.publicId` with the order: the webhook names the paid request by it. Send the customer to `data.payUrl`, or show `data.qrUrl`.
-- If `redirectUrl` is set, store `data.redirectSecret` with the order on the server.
+- Set `redirectUrl` to the page that shows the order, and store `data.redirectSecret` with the order on the server. In sandbox the URL can be on `http://localhost`.
 - Handle non-2xx responses. Show a safe message; never echo credentials.
 
-### 4. Receive the webhook
+### 5. Receive the webhook
 
-Ask the user to create a webhook in the dashboard (Webhooks) pointing at the new endpoint, tick `payment_request.completed` in its **Events** section, then put its signing secret in `APIPAY_WEBHOOK_SECRET`. The endpoint:
+In sandbox there is nothing to register: `apipay sandbox` made the webhook and `apipay listen` brings its events to localhost. The endpoint:
 
-- Reads the **raw** request body. The signature is HMAC-SHA256 (hex) of the raw bytes with the webhook secret; re-serialized JSON will not match.
+- Reads the **raw** request body. Register the route before any JSON body parser, such as `app.use(express.json())`. The signature is HMAC-SHA256 (hex) of the raw bytes with the webhook secret; re-serialized JSON will not match.
 - Compares signatures with a timing-safe function.
 - Handles `event: "payment_request.completed"`. Find the order by `data.paymentRequest.publicId`. ApiPay sends it only when the transfer covers the full amount before the request expires, so do not match by amount or content.
 - Compares the event's `sandbox` flag (missing means false) with the key in use: `sandbox === accessKey.startsWith("ak_test_")`. When they differ, return 200 and do nothing. Test orders then complete in sandbox, and test events never touch live orders.
@@ -83,16 +98,35 @@ function isValidSignature(rawBody, signature, secret) {
 
 Full payload fields and examples in other languages: https://docs.apipay.vn/en/api/webhooks.md.
 
-### 5. Show the result to the customer
+### 6. Show the result to the customer
 
-The redirect after payment carries `?data=<base64url JSON>&signature=<hex>`. Verify the signature with that order's `redirectSecret` before showing "paid". `?status=cancel` or `?status=expired` has no signature and means not paid. Sandbox redirects have no signature either, so there show the order status from the database. The redirect is only for display: the verified webhook is the source of truth. Details: https://docs.apipay.vn/en/api/payment-requests.md.
+The redirect after payment carries `?data=<base64url JSON>&signature=<hex>`. Verify the signature with that order's `redirectSecret` before showing "paid". `?status=cancel` or `?status=expired` has no signature and means not paid. Sandbox redirects have no signature either, so there show the order status from the database. The redirect is only for display: the verified webhook is the source of truth. It can arrive a few seconds after the customer, so let a pending order page refresh. Details: https://docs.apipay.vn/en/api/payment-requests.md.
 
-### 6. Test
+### 7. Prove it on localhost
 
-- Simulate a sandbox payment: `POST https://app.apipay.vn/v1/payment-requests/<test_pr_...>/pay` (no auth, no body). ApiPay sends the webhook to the sandbox webhooks.
-- To test a real endpoint with the real bank account and no money moving, use **Live Test** in the dashboard (Sandbox Mode). Those events carry `sandbox: true` and `liveTest: true`.
-- For a server on localhost, the webhook needs a public HTTPS URL, for example a tunnel the user runs.
-- Add tests for payment creation, API errors, a bad signature, a duplicate `transactionId` and a successful payment.
+The task is finished only when a webhook marks an order paid in the app on localhost. Do this yourself:
+
+1. Start the app with the env file from step 2. Plain Node does not load it by itself: use `node --env-file=.env`.
+2. Run `apipay listen --forward-to http://localhost:<port>/<webhook path>` in the background. No tunnel is needed.
+3. Place an order through the app, so the app stores the `publicId` (`test_pr_...`) of its payment request.
+4. Run `apipay pay:simulate <test_pr_...>`.
+5. Check that `listen` shows `payment_request.completed` with `200`, and that the order is now paid in the app.
+
+`listen` sends each webhook once, and only for payments made while it runs. After an error, fix the app, place a new order and pay that one.
+
+`apipay pay:create --sandbox --amount 10000 --content ORDER1` makes a payment request without the app. No order stores it, so it does not prove the flow.
+
+Also add tests for payment creation, API errors, a bad signature, a duplicate `transactionId` and a successful payment.
+
+### 8. Go live
+
+Only when the user says the integration is ready. Tell them not to sell with a test key: anyone can press the test pay button and get a paid order. The code stays the same. The user:
+
+1. Activates a plan (the free one works) and connects their bank in the dashboard.
+2. Deploys the app, creates a webhook in the dashboard (Webhooks) for its public HTTPS endpoint and ticks `payment_request.completed` in **Events**.
+3. Replaces the four values on the server: live access key, live secret key, `publicId` of the real bank and the signing secret of that webhook.
+
+To check the live endpoint without moving money, the user can send a **Live Test** from the dashboard (Sandbox Mode). Those events carry `sandbox: true` and `liveTest: true`, so the app returns 200 and changes nothing.
 
 ## Debugging "customer paid but the order is not confirmed"
 
@@ -107,5 +141,5 @@ Check in this order:
 ## Other ApiPay tools
 
 - **ApiPay MCP** (`npx -y @apipay.vn/mcp`): lets an AI assistant read and manage the merchant's ApiPay data with an API key. Setup: https://docs.apipay.vn/en/integrations/mcp.md.
-- **ApiPay CLI** (`npm i -g apipay`): log in, manage keys, banks, payment requests and webhooks from a terminal.
+- **ApiPay CLI** (`npm i -g apipay`): the sandbox commands above are safe to run. The others manage keys, banks, payment requests and webhooks, and can touch live data, so ask first.
 - **Plugins**: WooCommerce, WHMCS and HostBill have ready-made integrations. Suggest them before custom code when the user's shop runs on one of them.
