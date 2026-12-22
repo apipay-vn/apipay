@@ -43,7 +43,7 @@ apipay pay:create --sandbox --amount 10000 --content ORDER1
 apipay pay:simulate test_pr_...          # Use the ID from the previous command
 ```
 
-- `apipay sandbox` writes `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_WEBHOOK_SECRET` and `APIPAY_BANK_ID`. It fills in missing names only, never prints a secret and can be run again safely.
+- `apipay sandbox` writes `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_WEBHOOK_SECRET` and `APIPAY_BANK_PUBLIC_ID`. It fills in missing names only, never prints a secret and can be run again safely.
 - `apipay listen` signs each webhook with `APIPAY_WEBHOOK_SECRET` in the `ApiPay-Signature` header, as ApiPay does for real payments. One payment sends `transaction.in` and `payment_request.completed`, each once. If your server is down, start it and simulate a new payment.
 - To use another file, such as `.env.local`, pass `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
 

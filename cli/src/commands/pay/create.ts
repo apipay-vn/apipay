@@ -74,7 +74,7 @@ export default class PayCreate extends BaseCommand {
 
 		const bankPublicId =
 			flags["bank-public-id"] ??
-			sandbox?.APIPAY_BANK_ID ??
+			sandbox?.APIPAY_BANK_PUBLIC_ID ??
 			(await this.chooseBank(interactive));
 		const amount = flags.amount ?? (interactive ? await promptAmount() : "");
 		const note = flags.content ?? (interactive ? await promptNote() : "");

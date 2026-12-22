@@ -10,7 +10,7 @@ const SANDBOX_NAMES = [
 	"APIPAY_ACCESS_KEY",
 	"APIPAY_SECRET_KEY",
 	"APIPAY_WEBHOOK_SECRET",
-	"APIPAY_BANK_ID",
+	"APIPAY_BANK_PUBLIC_ID",
 ] as const;
 
 export type SandboxEnv = Record<(typeof SANDBOX_NAMES)[number], string>;

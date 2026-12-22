@@ -11,7 +11,7 @@ const VALUES = {
 	APIPAY_ACCESS_KEY: "ak_test_abc",
 	APIPAY_SECRET_KEY: "a+b/c$&==",
 	APIPAY_WEBHOOK_SECRET: "deadbeef",
-	APIPAY_BANK_ID: "test_bank_1",
+	APIPAY_BANK_PUBLIC_ID: "test_bank_1",
 };
 const NAMES = Object.keys(VALUES);
 
@@ -30,10 +30,10 @@ test("creates a private file with all values", () => {
 });
 
 test("keeps what is there, also without a final newline, and is idempotent", () => {
-	const file = envFile("# shop\nPORT=3000\nAPIPAY_BANK_ID=test_bank_1");
+	const file = envFile("# shop\nPORT=3000\nAPIPAY_BANK_PUBLIC_ID=test_bank_1");
 	const {written} = mergeEnvFile(file, VALUES);
-	assert.deepEqual(written, NAMES.filter((name) => name !== "APIPAY_BANK_ID"));
-	assert.ok(read(file).startsWith("# shop\nPORT=3000\nAPIPAY_BANK_ID=test_bank_1\nAPIPAY_ACCESS_KEY="));
+	assert.deepEqual(written, NAMES.filter((name) => name !== "APIPAY_BANK_PUBLIC_ID"));
+	assert.ok(read(file).startsWith("# shop\nPORT=3000\nAPIPAY_BANK_PUBLIC_ID=test_bank_1\nAPIPAY_ACCESS_KEY="));
 
 	const before = read(file);
 	assert.deepEqual(mergeEnvFile(file, VALUES), {written: [], conflicts: []});
@@ -51,7 +51,7 @@ test("fills blank names in place", () => {
 });
 
 test("never overwrites: one different value means nothing is written", () => {
-	const content = "APIPAY_ACCESS_KEY=live_key\nAPIPAY_BANK_ID=\n";
+	const content = "APIPAY_ACCESS_KEY=live_key\nAPIPAY_BANK_PUBLIC_ID=\n";
 	const file = envFile(content);
 	assert.deepEqual(mergeEnvFile(file, VALUES), {written: [], conflicts: ["APIPAY_ACCESS_KEY"]});
 	assert.equal(read(file), content);

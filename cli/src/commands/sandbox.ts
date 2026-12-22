@@ -53,7 +53,7 @@ export default class Sandbox extends AuthenticatedCommand {
 					APIPAY_ACCESS_KEY: key.accessKey,
 					APIPAY_SECRET_KEY: key.secretKey,
 					APIPAY_WEBHOOK_SECRET: await this.webhookSecret(new ApiClient(undefined, key), current, file),
-					APIPAY_BANK_ID: bank.publicId,
+					APIPAY_BANK_PUBLIC_ID: bank.publicId,
 				};
 			});
 		} catch (error) {
@@ -91,7 +91,7 @@ export default class Sandbox extends AuthenticatedCommand {
 			envFile: file,
 			written,
 			exposedToGit: exposed,
-			bankId: values.APIPAY_BANK_ID,
+			bankPublicId: values.APIPAY_BANK_PUBLIC_ID,
 			events: EVENTS,
 		});
 	}
