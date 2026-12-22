@@ -52,14 +52,16 @@ export function SearchDialog({isOpen, onClose, items}: SearchDialogProps) {
 
 	// Search
 	useEffect(() => {
+		const pages = items.filter((item) => item.href.split("/")[1] === locale);
 		if (query.trim() === "") {
-			setResults(items.slice(0, 8));
+			setResults(pages.slice(0, 8));
 		} else {
-			const searchResults = fuse.current.search(query).map((r) => r.item);
-			setResults(searchResults);
+			// Words match in both languages, so "bank" also finds the Vietnamese page.
+			const paths = new Set(fuse.current.search(query).map((r) => r.item.href.slice(3)));
+			setResults([...paths].flatMap((path) => pages.filter((page) => page.href.slice(3) === path)));
 		}
 		setSelectedIndex(0);
-	}, [query, items]);
+	}, [query, items, locale]);
 
 	const handleSelect = useCallback(
 		(item: SearchItem) => {
