@@ -34,7 +34,7 @@ Bạn chọn kỳ hạn khi thanh toán. Trước khi xác nhận, bạn sẽ th
 
 - ApiPay báo cho bạn khi dùng đến 80% và 100% hạn mức tháng.
 - Giao dịch vượt hạn mức được trừ vào **số dư trả trước** theo đơn giá của gói. Gói miễn phí tính 380 VND mỗi giao dịch vượt.
-- Hãy giữ đủ số dư. Khi số dư hết, bạn cần nạp thêm để tiếp tục dùng dịch vụ.
+- Hãy giữ đủ số dư. Khi số dư chỉ còn đủ cho dưới 100 giao dịch, ApiPay báo cho bạn qua email, trên dashboard và trong các kênh chat bạn đã kết nối. Khi số dư hết, bạn cần nạp thêm để tiếp tục dùng dịch vụ.
 - Giao dịch thất bại không bị tính phí.
 
 ---
@@ -62,14 +62,19 @@ Trong một kỳ đang chạy, bạn chỉ chuyển được lên gói cao hơn.
 
 ## Nạp số dư
 
-Trong thẻ **Số dư**, nhấn **Nạp tiền**, chọn số tiền và chuyển khoản theo mã QR. Số dư được cộng tự động. Nhấn **Xem lịch sử số dư** để xem từng khoản cộng, trừ.
+1. Trong thẻ **Số dư**, nhấn **Nạp tiền**.
+2. Chọn số tiền. Trong tháng cuối của kỳ hạn, bạn có thể chọn **Đủ gia hạn kỳ tới**.
+3. Chuyển khoản theo mã QR và giữ nguyên nội dung.
+
+Số dư được cộng tự động. Nếu bạn chuyển nhiều hơn số tiền hiển thị, toàn bộ được cộng vào số dư. Nhấn **Xem lịch sử số dư** để xem từng khoản cộng, trừ.
 
 ---
 
 ## Gia hạn
 
 - 3 ngày trước khi hết hạn, ApiPay tạo hóa đơn gia hạn theo kỳ hạn bạn trả gần nhất, giữ nguyên mức giảm giá. Bạn có thể đổi kỳ hạn trước khi thanh toán.
-- Bật **Tự động gia hạn bằng số dư** để ApiPay tự trừ số dư khi có hóa đơn gia hạn. Số dư cần đủ cho cả hóa đơn.
+- **Tự động gia hạn bằng số dư** được bật sẵn: ApiPay tự trừ số dư khi có hóa đơn gia hạn. Số dư cần đủ cho cả hóa đơn.
+- Nếu có số dư nhưng chưa đủ, email nhắc gia hạn ghi rõ số tiền còn thiếu kèm nút nạp tiền. Tiền vào là gói được gia hạn ngay.
 - Sau ngày hết hạn, bạn có thêm 3 ngày ân hạn để thanh toán. Hết thời gian ân hạn, hóa đơn chưa thanh toán bị hủy và dịch vụ bị hạn chế.
 
 Mọi hóa đơn nằm ở mục **Hóa đơn** trên thanh bên.

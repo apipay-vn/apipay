@@ -79,6 +79,22 @@ export function getReleaseSidebarChildren(releases: ReleaseNote[], locale: Relea
 
 export const enReleases: ReleaseNote[] = withAnchors([
   {
+    version: '1.39.0',
+    date: '2026-12-22',
+    features: [
+      'Low-balance warning — when your balance covers fewer than 100 more transactions, ApiPay tells you by email, in the dashboard, on your phone, and in the chat channels you connected. The same channels tell you if service stops because the balance ran out.',
+      'Enough for the next renewal — in the last month of your term, the top-up form offers the amount your next renewal still needs. If auto-renew is on and you have some balance but not enough, the reminder email and the renewal banner show the missing amount with a button to top it up.',
+    ],
+    fixes: [
+      'The top-up QR shows its real time left, up to 60 minutes.',
+      'If your balance runs out again in the same month, you are told again.',
+    ],
+    improvements: [
+      'Auto-renew from balance — a top-up during the renewal window renews your plan right away instead of the next morning. The confirmation shows how much was charged and what is left.',
+      'The 80% and 100% quota emails show how many more transactions your balance covers, and no longer ask you to top up when it covers 100 or more.',
+    ],
+  },
+  {
     version: '1.38.0',
     date: '2026-12-22',
     features: [
@@ -887,6 +903,22 @@ export const enReleases: ReleaseNote[] = withAnchors([
 ]);
 
 export const viReleases: ReleaseNote[] = withAnchors([
+  {
+    version: '1.39.0',
+    date: '2026-12-22',
+    features: [
+      'Cảnh báo sắp hết số dư — khi số dư chỉ còn đủ cho dưới 100 giao dịch, ApiPay báo cho bạn qua email, trên dashboard, trên điện thoại và trong các kênh chat bạn đã kết nối. Các kênh này cũng báo khi dịch vụ tạm dừng vì hết số dư.',
+      'Đủ gia hạn kỳ tới — trong tháng cuối của kỳ hạn, form nạp tiền gợi ý đúng số tiền kỳ gia hạn tới còn thiếu. Nếu đang bật tự động gia hạn và có số dư nhưng chưa đủ, email nhắc và thanh thông báo gia hạn hiển thị số tiền còn thiếu kèm nút nạp ngay.',
+    ],
+    fixes: [
+      'Mã QR nạp tiền hiển thị đúng thời gian còn lại, tối đa 60 phút.',
+      'Nếu số dư hết lần nữa trong cùng tháng, bạn vẫn được báo.',
+    ],
+    improvements: [
+      'Tự động gia hạn bằng số dư — nạp tiền trong thời gian gia hạn thì gói được gia hạn ngay, không phải đợi đến sáng hôm sau. Thông báo ghi rõ số tiền đã trừ và số dư còn lại.',
+      'Email báo 80% và 100% hạn mức cho biết số dư còn đủ cho bao nhiêu giao dịch, và không còn nhắc nạp tiền khi số dư đủ cho từ 100 giao dịch trở lên.',
+    ],
+  },
   {
     version: '1.38.0',
     date: '2026-12-22',
