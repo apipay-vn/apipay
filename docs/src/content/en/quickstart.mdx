@@ -88,7 +88,7 @@ Register a webhook URL under **Webhooks** in the dashboard and tick `payment_req
 
 `data.paymentRequest.publicId` is the `publicId` you stored in step 3, so you know which order was paid.
 
-Check the `ApiPay-Signature` header before processing: it is the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook secret.
+Check the `ApiPay-Signature` header before processing: it is the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook secret. The sample does not run without that secret, because anyone can sign with an empty one.
 
 ```javascript
 import crypto from "node:crypto";
@@ -96,18 +96,21 @@ import express from "express";
 
 const app = express();
 
+const webhookSecret = process.env.APIPAY_WEBHOOK_SECRET;
+if (!webhookSecret) throw new Error("APIPAY_WEBHOOK_SECRET is missing");
+
 // Sandbox events count only while you run on a test key
 const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
-function isValidSignature(rawBody, signature, secret) {
-  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
+function isValidSignature(rawBody, signature) {
+  const expected = Buffer.from(crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex"), "hex");
   const received = Buffer.from(String(signature || ""), "hex");
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
 // Put this route above app.use(express.json()): the signature needs the raw body
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
-  if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
+  if (!isValidSignature(req.body, req.headers["apipay-signature"])) {
     return res.status(401).json({error: "Invalid signature"});
   }
 

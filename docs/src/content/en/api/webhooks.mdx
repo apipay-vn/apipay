@@ -184,7 +184,7 @@ Example: your shop creates a payment request for order 12345 and the customer pa
 
 Every request carries an `ApiPay-Signature` header: the HMAC-SHA256 (hex) of the **raw body**, signed with the webhook `secret`. Compute it over the raw body you received, not over re-serialized JSON. To see the secret again, open the webhook in the dashboard and copy its **Signing Secret**.
 
-The sample also compares `sandbox` with the key your server runs on. Test orders complete in the sandbox, and test events never touch live orders.
+The sample does not run without the secret, because anyone can sign with an empty one. It also compares `sandbox` with the key your server runs on. Test orders complete in the sandbox, and test events never touch live orders.
 
 <CodeTabs>
 ```javascript
@@ -193,18 +193,21 @@ const express = require("express");
 
 const app = express();
 
+const webhookSecret = process.env.APIPAY_WEBHOOK_SECRET;
+if (!webhookSecret) throw new Error("APIPAY_WEBHOOK_SECRET is missing");
+
 // Sandbox events count only while you run on a test key
 const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
-function isValidSignature(rawBody, signature, secret) {
-  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
+function isValidSignature(rawBody, signature) {
+  const expected = Buffer.from(crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex"), "hex");
   const received = Buffer.from(String(signature || ""), "hex");
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
 // Put this route above app.use(express.json()): the signature needs the raw body
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
-  if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
+  if (!isValidSignature(req.body, req.headers["apipay-signature"])) {
     return res.status(401).json({error: "Invalid signature"});
   }
 
@@ -228,19 +231,23 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
+WEBHOOK_SECRET = os.environ.get("APIPAY_WEBHOOK_SECRET", "")
+if not WEBHOOK_SECRET:
+    raise RuntimeError("APIPAY_WEBHOOK_SECRET is missing")
+
 # Sandbox events count only while you run on a test key
 TEST_MODE = os.environ.get("APIPAY_ACCESS_KEY", "").startswith("ak_test_")
 
 
-def is_valid_signature(raw_body: bytes, signature: str, secret: str) -> bool:
-    expected = hmac.new(secret.encode(), raw_body, hashlib.sha256).hexdigest()
+def is_valid_signature(raw_body: bytes, signature: str) -> bool:
+    expected = hmac.new(WEBHOOK_SECRET.encode(), raw_body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature or "")
 
 
 @app.post("/webhooks/apipay")
 def apipay_webhook():
     raw_body = request.get_data()
-    if not is_valid_signature(raw_body, request.headers.get("ApiPay-Signature"), os.environ["APIPAY_WEBHOOK_SECRET"]):
+    if not is_valid_signature(raw_body, request.headers.get("ApiPay-Signature")):
         return {"error": "Invalid signature"}, 401
 
     payload = json.loads(raw_body)
@@ -253,9 +260,15 @@ def apipay_webhook():
 ```php
 <?php
 
+$secret = getenv('APIPAY_WEBHOOK_SECRET');
+if (!$secret) {
+  http_response_code(500);
+  exit('APIPAY_WEBHOOK_SECRET is missing');
+}
+
 $rawBody = file_get_contents('php://input');
 $signature = $_SERVER['HTTP_APIPAY_SIGNATURE'] ?? '';
-$expected = hash_hmac('sha256', $rawBody, getenv('APIPAY_WEBHOOK_SECRET'));
+$expected = hash_hmac('sha256', $rawBody, $secret);
 
 if (!hash_equals($expected, $signature)) {
   http_response_code(401);

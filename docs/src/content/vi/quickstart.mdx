@@ -88,7 +88,7 @@ Bán cùng một mức giá nhiều lần? Tạo sản phẩm và mức giá tro
 
 `data.paymentRequest.publicId` chính là `publicId` bạn đã lưu ở bước 3, nên bạn biết ngay đơn nào đã được thanh toán.
 
-Kiểm tra header `ApiPay-Signature` trước khi xử lý: đó là HMAC-SHA256 (hex) của **body gốc**, ký bằng secret của webhook.
+Kiểm tra header `ApiPay-Signature` trước khi xử lý: đó là HMAC-SHA256 (hex) của **body gốc**, ký bằng secret của webhook. Ví dụ dưới đây không chạy khi thiếu secret, vì ai cũng ký được bằng secret rỗng.
 
 ```javascript
 import crypto from "node:crypto";
@@ -96,18 +96,21 @@ import express from "express";
 
 const app = express();
 
+const webhookSecret = process.env.APIPAY_WEBHOOK_SECRET;
+if (!webhookSecret) throw new Error("APIPAY_WEBHOOK_SECRET is missing");
+
 // Chỉ tính sự kiện sandbox khi đang chạy bằng khóa thử nghiệm
 const testMode = (process.env.APIPAY_ACCESS_KEY || "").startsWith("ak_test_");
 
-function isValidSignature(rawBody, signature, secret) {
-  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(rawBody).digest("hex"), "hex");
+function isValidSignature(rawBody, signature) {
+  const expected = Buffer.from(crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex"), "hex");
   const received = Buffer.from(String(signature || ""), "hex");
   return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 
 // Đặt route này trước app.use(express.json()): chữ ký cần body gốc
 app.post("/webhooks/apipay", express.raw({type: "*/*"}), (req, res) => {
-  if (!isValidSignature(req.body, req.headers["apipay-signature"], process.env.APIPAY_WEBHOOK_SECRET)) {
+  if (!isValidSignature(req.body, req.headers["apipay-signature"])) {
     return res.status(401).json({error: "Invalid signature"});
   }
 
