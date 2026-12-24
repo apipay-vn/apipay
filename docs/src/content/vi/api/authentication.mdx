@@ -108,3 +108,20 @@ Thiếu header, sai định dạng hoặc khóa không hợp lệ đều trả `
   "message": "API Key không hợp lệ"
 }
 ```
+
+## Lỗi về gói
+
+Với khóa thật, một số endpoint cần tài khoản có gói đang hoạt động. Nếu khóa đúng nhưng tài khoản chưa có gói hoạt động, API trả `403`:
+
+| `error` | Ý nghĩa | Cách xử lý |
+| ------- | ------- | ---------- |
+| `NO_PLAN` | Tài khoản chưa có gói | Mở **Bảng giá** tại [my.apipay.vn](https://my.apipay.vn), kích hoạt gói miễn phí hoặc mua gói |
+| `PLAN_EXPIRED` | Gói đã hết hạn | Gia hạn trong **Bảng giá** |
+
+Bạn không cần sửa mã. Request cũ chạy lại bình thường ngay khi gói hoạt động.
+
+## Xem số dư, gói và hạn mức
+
+API không có endpoint để xem số dư ApiPay, gói hoặc hạn mức còn lại. Đăng nhập [my.apipay.vn](https://my.apipay.vn): số dư nằm ở đầu trang quản trị, gói và hạn mức nằm trong **Bảng giá**. Xem [Gói dịch vụ & thanh toán](/vi/subscription).
+
+Nếu bạn dùng AI để viết mã: đừng đoán các đường dẫn khác. [Tệp OpenAPI](https://docs.apipay.vn/openapi.json) liệt kê các endpoint bạn gọi được.

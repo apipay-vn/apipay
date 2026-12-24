@@ -2272,6 +2272,23 @@ A missing header, a malformed value or an invalid key returns `401`:
 }
 ```
 
+## Plan errors
+
+With a live key, some endpoints need an active plan. If your key is correct but the account has no active plan, the API returns `403`:
+
+| `error` | Meaning | What to do |
+| ------- | ------- | ---------- |
+| `NO_PLAN` | The account has no plan | Open **Pricing** at [my.apipay.vn](https://my.apipay.vn) and activate the free plan or buy one |
+| `PLAN_EXPIRED` | The plan has ended | Renew the plan in **Pricing** |
+
+Your code does not need to change. The same request works again once the plan is active.
+
+## Check your balance, plan and quota
+
+The API has no endpoint for your ApiPay balance, plan or remaining quota. Sign in at [my.apipay.vn](https://my.apipay.vn): your balance is at the top of the dashboard, your plan and quota are in **Pricing**. See [Plans and Billing](/en/subscription).
+
+Coding agents: do not guess other paths. The [OpenAPI file](https://docs.apipay.vn/openapi.json) lists the endpoints you can call.
+
 ### Payment Requests API
 
 Source: https://docs.apipay.vn/en/api/payment-requests
