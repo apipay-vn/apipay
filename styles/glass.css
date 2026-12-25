@@ -15,6 +15,7 @@
   --glass-well: oklch(0 0 0 / 0.09);
   --glass-sheen: oklch(1 0 0 / 0.35);
   --glass-blur: blur(16px);
+  --glass-control-blur: blur(12px);
   /* Liquid edge: bright top-left rim, softer bottom-right glint, hairline, light pooling inside the edge. */
   --glass-edge:
     inset 1px 1px 0 oklch(1 0 0 / 0.95), inset -1px -1px 0 oklch(1 0 0 / 0.6), inset 0 0 0 1px oklch(0 0 0 / 0.06),
@@ -92,9 +93,16 @@
   width: calc(100vw + 120px);
   height: calc(100vh + 120px);
   height: calc(100lvh + 120px);
-  background: repeating-linear-gradient(-16deg, var(--glass-slat) 0 44px, transparent 44px 112px);
-  filter: blur(5px);
-  mask-image: radial-gradient(75% 70% at 85% 5%, #000 20%, transparent 85%);
+  /* Soft stops and a paper-coloured fade stand in for filter and mask, which the GPU redraws on every scroll frame. */
+  background:
+    radial-gradient(75% 70% at 85% 5%, transparent 20%, var(--glass-bg) 85%),
+    repeating-linear-gradient(
+      -16deg,
+      color-mix(in oklab, var(--glass-slat), transparent) 0,
+      var(--glass-slat) 7px 37px,
+      transparent 51px 105px,
+      color-mix(in oklab, var(--glass-slat), transparent) 112px
+    );
 }
 
 [data-glass] body::after {
@@ -195,8 +203,8 @@
     header [data-variant='ghost']
   ) {
   background: linear-gradient(160deg, var(--glass-sheen), transparent 60%), var(--glass-control);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: var(--glass-control-blur);
+  backdrop-filter: var(--glass-control-blur);
   border-color: transparent;
   box-shadow: var(--glass-edge-sm), var(--glass-shadow-sm);
 }
@@ -410,7 +418,8 @@
   z-index: 1;
 }
 
-/* A control on a panel blurs what the panel already blurred, so skip that pass: same look, less GPU. */
+/* A control on a panel blurs what the panel already blurred, so skip that pass: same look, less GPU. Dense rows skip it too.
+   A token, not a backdrop-filter override: the control list above out-ranks any plain [data-slot] rule. */
 [data-glass]
   :is(
     [data-slot='card'],
@@ -418,49 +427,38 @@
     [data-slot='sheet-content'],
     [data-slot='drawer-content'],
     [data-slot='popover-content'],
+    [data-slot='table'],
     [data-sonner-toast]
-  )
-  :is(
-    button[data-variant],
-    [data-slot='button'],
-    [data-slot='input'],
-    [data-slot='textarea'],
-    [data-slot='select-trigger'],
-    [data-slot='tabs-list'],
-    [data-slot='toggle-group']
   ) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  --glass-control-blur: none;
 }
 
-/* Low-end devices (data-glass-lite): cards and page controls re-blur every scroll frame, so trade blur for a denser sheet. */
-[data-glass][data-glass-lite] [data-slot='card'] {
+/* Low-end devices (data-glass-lite): cards, the sidebar and page controls re-blur every scroll frame, so trade blur for a denser sheet. */
+[data-glass][data-glass-lite] :is([data-slot='card'], [data-slot='sidebar-inner']) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   background: linear-gradient(160deg, var(--glass-sheen), transparent 34%), var(--glass-sheet-lite);
 }
 
-[data-glass][data-glass-lite]
-  :is(
-    [data-slot='button'],
-    button[data-variant],
-    [data-slot='input'],
-    [data-slot='textarea'],
-    [data-slot='select-trigger'],
-    [data-slot='tabs-list'],
-    [data-slot='toggle-group'],
-    [data-slot='search-trigger'],
-    [data-slot='balance-shortcut'],
-    [data-slot='language-switcher']
-  ) {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+[data-glass][data-glass-lite] {
+  --glass-control-blur: none;
 }
 
-/* Dense rows: no per-row blur. */
-[data-glass] [data-slot='table'] :is([data-slot='button'], button[data-variant], [data-slot='input'], [data-slot='select-trigger']) {
+/* Always on screen, so its blur would re-run on every scroll frame of every page. */
+[data-glass][data-glass-lite] [data-slot='site-header'] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  /* Opaque: without blur, even 4% see-through leaves ghost text behind the menu. */
+  background: linear-gradient(var(--glass-sheet-solid) 0 100%), var(--glass-bg);
+}
+
+/* Paper over the gap above a floating site-header, so content scrolling past does not show there.
+   Repeats the body::after spotlight at the same size, or the strip reads as a dull bar. */
+[data-glass] [data-slot='site-header-gap'] {
+  background:
+    radial-gradient(55% 55% at 85% 0%, var(--glass-spot), transparent 70%) 0 0 / 100vw 100lvh no-repeat,
+    var(--glass-bg);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce) {
