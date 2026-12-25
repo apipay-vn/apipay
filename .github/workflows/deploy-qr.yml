@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'qr/**'
+      - 'styles/**'
       - 'firebase.json'
       - '.firebaserc'
       - '.github/workflows/deploy-qr.yml'

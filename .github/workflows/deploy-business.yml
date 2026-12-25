@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'business/**'
+      - 'styles/**'
       - 'firebase.json'
       - '.firebaserc'
       - '.github/workflows/deploy-business.yml'

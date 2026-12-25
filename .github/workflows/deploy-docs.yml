@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'styles/**'
       - 'firebase.json'
       - '.firebaserc'
       - '.github/workflows/deploy-docs.yml'
