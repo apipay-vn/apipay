@@ -137,7 +137,7 @@ DELETE /v1/client/payment-requests/:publicId
 
 ## Ảnh QR
 
-Trả về ảnh PNG mã QR chuyển khoản. Không cần khóa API, có thể dùng trực tiếp trong thẻ `<img>`. Đây chính là URL trong trường `qrUrl`.
+Trả về ảnh PNG mã QR chuyển khoản. Không cần khóa API, có thể dùng trực tiếp trong thẻ `<img>`. Đây chính là URL trong trường `qrUrl`. Ảnh ngừng hoạt động 24 giờ sau khi yêu cầu được thanh toán (HTTP `410`), vì vậy hãy ẩn ảnh ở trang đơn hàng cũ.
 
 ```bash
 GET /v1/payment-requests/:publicId/qr-image

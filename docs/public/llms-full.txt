@@ -2427,7 +2427,7 @@ DELETE /v1/client/payment-requests/:publicId
 
 ## QR image
 
-Returns the bank-transfer QR code as a PNG. No API key needed, so you can use it directly in an `<img>` tag. This is the URL in the `qrUrl` field.
+Returns the bank-transfer QR code as a PNG. No API key needed, so you can use it directly in an `<img>` tag. This is the URL in the `qrUrl` field. The image stops working 24 hours after the request is paid (HTTP `410`), so hide it on pages for old orders.
 
 ```bash
 GET /v1/payment-requests/:publicId/qr-image
