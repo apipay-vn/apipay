@@ -55,10 +55,22 @@ Mỗi [webhook giao dịch](/vi/api/webhooks) của tài khoản này có thông
 
 ## Quy tắc của link
 
-- Link dùng được một lần và hết hạn sau 1 ngày.
+- Link dùng được một lần và hết hạn sau 3 ngày.
 - Tạo link mới cho một khách hàng sẽ thay thế link cũ của khách đó.
 - Để dừng link, mở menu **...** của khách hàng và chọn **Thu hồi link**. Link ngừng hoạt động ngay.
 - Một khách hàng có thể liên kết nhiều ngân hàng. Mỗi ngân hàng cần một link mới.
+
+---
+
+## Quản lý khách hàng
+
+Mở **Ngân hàng → ApiPay Connect** để xem tất cả khách hàng. Bấm vào một khách hàng để xem ngân hàng và link của họ.
+
+Để xóa khách hàng, mở menu **...** của khách và chọn **Xóa khách hàng**.
+
+- Chỉ xóa được khi khách không còn ngân hàng liên kết nào, kể cả ngân hàng đang chờ hoặc đã tắt. Hãy xóa các ngân hàng đó trước.
+- Link đang mở của khách ngừng hoạt động ngay. Giao dịch cũ vẫn được giữ lại.
+- Nếu sau này bạn thêm lại cùng mã khách hàng, bạn nhận lại đúng khách hàng cũ với cùng `connectedAccount.id`.
 
 ---
 
@@ -83,7 +95,7 @@ curl -X POST https://app.apipay.vn/v1/client/connect/links \
 }
 ```
 
-- `ttlMinutes`: thời hạn link, từ 5 đến 1440 phút. Mặc định 30.
+- `ttlMinutes`: thời hạn link, từ 5 đến 4320 phút (3 ngày). Mặc định 30.
 - Cùng một `externalRef` luôn trỏ về cùng một khách hàng, nên bạn có thể gọi lại để gửi link mới.
 
 | Endpoint | Mô tả |
@@ -93,6 +105,7 @@ curl -X POST https://app.apipay.vn/v1/client/connect/links \
 | `GET /v1/client/connect/accounts/:id` | Xem một khách hàng |
 | `PATCH /v1/client/connect/accounts/:id` | Đổi tên khách hàng |
 | `DELETE /v1/client/connect/accounts/:id/link` | Thu hồi link đang mở của khách hàng |
+| `DELETE /v1/client/connect/accounts/:id` | Xóa khách hàng. Trả về 409 `CONNECT_ACCOUNT_HAS_BANKS` khi khách còn ngân hàng liên kết |
 
 ---
 
@@ -100,8 +113,9 @@ curl -X POST https://app.apipay.vn/v1/client/connect/links \
 
 | Vấn đề | Cách xử lý |
 |--------|-----------|
-| Khách báo link đã hết hạn | Link đã được dùng, bị thu hồi, bị thay thế hoặc quá 1 ngày. Tạo link mới. |
+| Khách báo link đã hết hạn | Link đã được dùng, bị thu hồi, bị thay thế hoặc quá thời hạn. Tạo link mới. |
 | Khách thấy "Chưa thể liên kết lúc này" | Thường do gói của bạn hết hạn. Gia hạn gói rồi gửi link mới. |
+| Không xóa được khách hàng | Khách vẫn còn ngân hàng liên kết. Mở khách hàng, xóa các ngân hàng rồi xóa khách hàng. |
 | Không tạo được link | Chỉ chủ tài khoản tạo được link, và không ở chế độ Sandbox. |
 | Khách chờ xác nhận mãi | Khách cần hoàn tất xác thực trên ứng dụng ngân hàng. Nếu vài phút không có thay đổi, gửi link mới. |
 

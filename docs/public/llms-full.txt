@@ -1031,10 +1031,22 @@ Each [transaction webhook](/en/api/webhooks) for this account includes the custo
 
 ## Link rules
 
-- A link works once and expires after 1 day.
+- A link works once and expires after 3 days.
 - Creating a new link for a customer replaces their previous one.
 - To stop a link, open the customer's **...** menu and choose **Revoke link**. It stops working right away.
 - One customer can link several banks. Create a new link for each.
+
+---
+
+## Manage customers
+
+Open **Banks → ApiPay Connect** to see all your customers. Click one to see their banks and link.
+
+To delete a customer, open their **...** menu and choose **Delete customer**.
+
+- You can delete a customer only when they have no linked bank, including pending and turned-off ones. Remove those banks first.
+- Their open link stops working right away. Past transactions are kept.
+- If you add the same customer ID again later, you get the same customer back, with the same `connectedAccount.id`.
 
 ---
 
@@ -1059,7 +1071,7 @@ curl -X POST https://app.apipay.vn/v1/client/connect/links \
 }
 ```
 
-- `ttlMinutes`: link lifetime, 5 to 1440 minutes. Defaults to 30.
+- `ttlMinutes`: link lifetime, 5 to 4320 minutes (3 days). Defaults to 30.
 - The same `externalRef` always maps to the same customer, so you can call this again to send a fresh link.
 
 | Endpoint | Description |
@@ -1069,6 +1081,7 @@ curl -X POST https://app.apipay.vn/v1/client/connect/links \
 | `GET /v1/client/connect/accounts/:id` | Get one customer |
 | `PATCH /v1/client/connect/accounts/:id` | Rename a customer |
 | `DELETE /v1/client/connect/accounts/:id/link` | Revoke the customer's open link |
+| `DELETE /v1/client/connect/accounts/:id` | Delete a customer. Returns 409 `CONNECT_ACCOUNT_HAS_BANKS` while they still have a linked bank |
 
 ---
 
@@ -1076,8 +1089,9 @@ curl -X POST https://app.apipay.vn/v1/client/connect/links \
 
 | Problem | What to do |
 |---------|-----------|
-| Customer says the link has expired | It was used, revoked, replaced or older than 1 day. Create a new link. |
+| Customer says the link has expired | It was used, revoked, replaced or past its expiry time. Create a new link. |
 | Customer sees "Linking is not available right now" | Usually your plan is inactive. Renew it, then send a new link. |
+| Cannot delete a customer | They still have a linked bank. Open the customer, remove their banks, then delete. |
 | Cannot create a link | Only the account owner can create links, and not in sandbox mode. |
 | Customer is stuck waiting for confirmation | They must finish approving in their bank app. If nothing changes after a few minutes, send a new link. |
 
