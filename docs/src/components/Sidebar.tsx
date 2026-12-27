@@ -147,7 +147,7 @@ export function Sidebar({isOpen, onClose}: SidebarProps) {
 
 				.sidebar {
 					position: fixed;
-					top: 3.5rem;
+					top: var(--header-bottom);
 					left: 0;
 					bottom: 0;
 					width: var(--spacing-sidebar);
@@ -234,7 +234,11 @@ export function Sidebar({isOpen, onClose}: SidebarProps) {
 
 				@media (max-width: 1024px) {
 					.sidebar {
-						transform: translateX(-100%);
+						top: calc(var(--header-bottom) + 0.5rem);
+						left: 0.75rem;
+						bottom: 0.75rem;
+						border-radius: 1.5rem;
+						transform: translateX(calc(-100% - 1.5rem));
 					}
 
 					.sidebar.sidebar-open {

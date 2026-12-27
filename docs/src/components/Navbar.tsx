@@ -13,6 +13,9 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 	const locale = useLocale();
 
 	return (
+		<>
+		{/* Softens content scrolling through the gap above the floating header. */}
+		<div data-slot="site-header-gap" aria-hidden className="navbar-gap" />
 		<header className="navbar">
 			<div data-slot="site-header" aria-hidden className="navbar-glass" />
 			<div className="navbar-inner">
@@ -105,18 +108,28 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 			<style>{`
 				.navbar {
 					position: fixed;
-					top: 0;
-					left: 0;
-					right: 0;
+					top: calc(var(--banner-height) + 0.75rem);
+					left: 0.75rem;
+					right: 0.75rem;
 					height: 3.5rem;
 					z-index: 60;
 				}
 
-				/* Reaches up behind the promo banners so the whole top bar is one sheet. */
+				.navbar-gap {
+					position: fixed;
+					top: var(--banner-height);
+					left: 0;
+					right: 0;
+					height: 1.5rem;
+					z-index: 30;
+					pointer-events: none;
+				}
+
 				.navbar-glass {
 					position: absolute;
-					inset: calc(-1 * var(--banner-height, 0rem)) 0 0;
+					inset: 0;
 					z-index: -1;
+					border-radius: 999px;
 					pointer-events: none;
 				}
 
@@ -219,7 +232,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 					padding: 0.1rem 0.35rem;
 					background: var(--color-bg-tertiary);
 					border: 1px solid var(--color-border);
-					border-radius: 4px;
+					border-radius: 99px;
 					color: var(--color-text-tertiary);
 				}
 
@@ -263,5 +276,6 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 				}
 			`}</style>
 		</header>
+		</>
 	);
 }

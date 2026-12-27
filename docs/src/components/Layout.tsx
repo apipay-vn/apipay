@@ -125,7 +125,7 @@ export function Layout({routeMetadata}: LayoutProps) {
 
   return (
     <div
-      className={`layout ${visibleBanners.length > 0 ? 'banner-visible' : ''}`}
+      className="layout"
       style={{'--banner-height': `${bannerHeight}rem`} as CSSProperties}
     >
       <PromoBanner
@@ -147,13 +147,14 @@ export function Layout({routeMetadata}: LayoutProps) {
 
       <style>{`
 				.layout {
+					--header-bottom: calc(4.25rem + var(--banner-height));
 					min-height: 100vh;
 				}
 
 				.main-content {
 					margin-left: var(--spacing-sidebar);
 					margin-right: var(--spacing-toc);
-					padding: 5rem 2.5rem 3rem;
+					padding: calc(var(--header-bottom) + 1.5rem) 2.5rem 3rem;
 					min-height: 100vh;
 				}
 
@@ -166,13 +167,13 @@ export function Layout({routeMetadata}: LayoutProps) {
 				@media (max-width: 1024px) {
 					.main-content {
 						margin-left: 0;
-						padding: 4.5rem 1.5rem 3rem;
+						padding: calc(var(--header-bottom) + 1rem) 1.5rem 3rem;
 					}
 				}
 
 				@media (max-width: 640px) {
 					.main-content {
-						padding: 4rem 1rem 2rem;
+						padding: calc(var(--header-bottom) + 1rem) 1rem 2rem;
 					}
 				}
 			`}</style>

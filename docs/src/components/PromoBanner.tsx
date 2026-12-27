@@ -26,7 +26,8 @@ const BANNERS: Record<
   },
 };
 
-export const PROMO_BANNER_ORDER: PromoBannerId[] = ['openapi', 'pricing'];
+// Empty hides the strip; add ids from BANNERS to show them again.
+export const PROMO_BANNER_ORDER: PromoBannerId[] = [];
 
 interface PromoBannerProps {
   visibleIds: PromoBannerId[];
@@ -86,6 +87,7 @@ export function PromoBanner({visibleIds, onClose}: PromoBannerProps) {
 					z-index: 70;
 					display: flex;
 					flex-direction: column;
+					background: var(--color-bg);
 				}
 
 				.promo-banner {
@@ -153,23 +155,6 @@ export function PromoBanner({visibleIds, onClose}: PromoBannerProps) {
 				.promo-close:hover {
 					color: var(--color-text);
 					background: var(--color-bg-hover);
-				}
-
-				.layout.banner-visible .navbar {
-					top: var(--banner-height);
-				}
-
-				.layout.banner-visible .sidebar {
-					top: calc(3.5rem + var(--banner-height));
-				}
-
-				.layout.banner-visible .toc {
-					top: calc(3.5rem + var(--banner-height));
-					height: calc(100vh - 3.5rem - var(--banner-height));
-				}
-
-				.layout.banner-visible .main-content {
-					padding-top: calc(5rem + var(--banner-height));
 				}
 
 				@media (max-width: 640px) {

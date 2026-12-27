@@ -47,7 +47,7 @@ export function TableOfContents() {
 				}
 			},
 			{
-				rootMargin: "-80px 0px -60% 0px",
+				rootMargin: "-92px 0px -60% 0px",
 				threshold: 0.1,
 			},
 		);
@@ -92,10 +92,10 @@ export function TableOfContents() {
 			<style>{`
 				.toc {
 					position: fixed;
-					top: 3.5rem;
+					top: var(--header-bottom);
 					right: 0;
 					width: var(--spacing-toc);
-					height: calc(100vh - 3.5rem);
+					height: calc(100vh - var(--header-bottom));
 					padding: 1.5rem 1rem 1.5rem 0;
 					overflow-y: auto;
 				}
