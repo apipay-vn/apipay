@@ -238,10 +238,23 @@ export function Sidebar({isOpen, onClose}: SidebarProps) {
 						left: 0.75rem;
 						bottom: 0.75rem;
 						border-radius: 1.5rem;
+						overscroll-behavior: contain;
+						scrollbar-width: none;
+						visibility: hidden;
 						transform: translateX(calc(-100% - 1.5rem));
+						transition: transform 0.25s ease, visibility 0.25s;
+					}
+
+					.sidebar::-webkit-scrollbar {
+						display: none;
+					}
+
+					html:has(.sidebar-open) {
+						overflow: hidden;
 					}
 
 					.sidebar.sidebar-open {
+						visibility: visible;
 						transform: translateX(0);
 					}
 

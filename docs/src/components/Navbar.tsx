@@ -1,7 +1,22 @@
 import {LanguageSwitcher} from "@/components/language-switcher";
 import {useLocale} from "@/lib/i18n";
 import {useTheme} from "@/providers/ThemeProvider";
+import {useEffect} from "react";
 import {LogoIcon} from "./LogoIcon";
+
+const SOFTWARE_GPU = /swiftshader|llvmpipe|basic render/i;
+
+/** False when the browser draws without a graphics card, or will not tell. Same check as the landing header. */
+function hasRealGpu() {
+	const gl = document
+		.createElement("canvas")
+		.getContext("webgl", {failIfMajorPerformanceCaveat: true, powerPreference: "low-power"});
+	if (!gl) return false;
+	const info = gl.getExtension("WEBGL_debug_renderer_info");
+	const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+	gl.getExtension("WEBGL_lose_context")?.loseContext();
+	return !SOFTWARE_GPU.test(renderer);
+}
 
 interface NavbarProps {
 	onMenuToggle: () => void;
@@ -11,6 +26,13 @@ interface NavbarProps {
 export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 	const {theme, toggleTheme} = useTheme();
 	const locale = useLocale();
+
+	// Turns on the frosted header, see index.css
+	useEffect(() => {
+		const root = document.documentElement;
+		if ("glassGpu" in root.dataset || matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+		if (hasRealGpu()) root.dataset.glassGpu = "";
+	}, []);
 
 	return (
 		<>
@@ -47,7 +69,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 
 				{/* Right section */}
 				<div className="navbar-right">
-					<button className="navbar-search-btn" data-slot="search-trigger" onClick={onSearchOpen}>
+					<button className="navbar-search-btn" data-slot="search-trigger" aria-label={locale === "en" ? "Search" : "Tìm kiếm"} onClick={onSearchOpen}>
 						<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
 							<circle
 								cx="7"
@@ -253,20 +275,39 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 				}
 
 				@media (max-width: 1024px) {
+					.navbar-inner {
+						padding: 0 0.5rem;
+					}
+
 					.navbar-menu-btn {
 						display: flex;
+					}
+
+					.navbar-menu-btn,
+					.navbar-icon-btn {
+						width: 2.5rem;
+						height: 2.5rem;
 					}
 				}
 
 				@media (max-width: 640px) {
 					.navbar-search-btn {
+						justify-content: center;
 						min-width: auto;
-						padding: 0.4rem;
+						width: 2.5rem;
+						height: 2.5rem;
+						padding: 0;
 					}
 
 					.navbar-search-text,
 					.navbar-search-kbd,
 					.navbar-logo-text {
+						display: none;
+					}
+				}
+
+				@media (max-width: 350px) {
+					.navbar-logo-badge {
 						display: none;
 					}
 				}
