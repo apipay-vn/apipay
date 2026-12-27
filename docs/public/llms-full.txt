@@ -572,7 +572,8 @@ Good to know:
 
 - Each money-out transaction counts toward your [plan](/en/subscription), like money in.
 - Webhooks with the `transaction.out` event receive it. If your code marks orders as paid, check that it does so only for `transaction.in`. See [Webhooks](/en/api/webhooks#event-transactionout).
-- Payment Speaker, chat channels and the totals on the Overview page cover only money in.
+- You get an email about money out. To also get it in your browser, Telegram, Slack, Lark or Discord, open **Notification Channels** and tick the channels in the **Money Out (ACB)** row.
+- Payment Speaker and the totals on the Overview page cover only money in.
 - ApiPay only records these transactions. It never moves money out of your account.
 - If you do not see the option, it is not available for that account yet. Accounts linked by your customers through [ApiPay Connect](/en/connect) do not have it.
 

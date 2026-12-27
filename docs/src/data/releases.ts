@@ -82,7 +82,7 @@ export const enReleases: ReleaseNote[] = withAnchors([
     version: '1.40.0',
     date: '2026-12-27',
     features: [
-      'Money-out notifications for ACB — ApiPay can now also record money that leaves an ACB account. On the Banks page, open Actions on the account and choose Turn on money-out notifications, then enter the OTP that ACB sends to the account holder. Money-out transactions show in Transactions with a minus sign. They count toward your plan, like money in. Overview totals and charts still show money in only.',
+      'Money-out notifications for ACB — ApiPay can now also record money that leaves an ACB account. On the Banks page, open Actions on the account and choose Turn on money-out notifications, then enter the OTP that ACB sends to the account holder. You get an email about each one, and you can choose Telegram, Slack, Lark, Discord or browser in the Money Out (ACB) row of Notification Channels. Money-out transactions show in Transactions with a minus sign. They count toward your plan, like money in. Overview totals and charts still show money in only.',
       '`transaction.out` webhook event — choose it when you create or edit a webhook to receive money-out transactions. Check the event in your code before you mark an order as paid.',
       'ApiPay Connect customer page — each customer now has a page with all their linked banks, where you can search, turn a bank on or off, or remove it. You can also delete a customer who has no linked banks left.',
       'Lock your API key to your servers — when your live key has been used from only a few stable IPs, the API Keys page offers to allow only those IPs, in one click.',
@@ -932,7 +932,7 @@ export const viReleases: ReleaseNote[] = withAnchors([
     version: '1.40.0',
     date: '2026-12-27',
     features: [
-      'Thông báo tiền ra cho ACB — ApiPay giờ ghi nhận cả tiền ra khỏi tài khoản ACB. Ở trang Ngân hàng, mở Thao tác của tài khoản và chọn Bật thông báo tiền ra, rồi nhập mã OTP mà ACB gửi cho chủ tài khoản. Giao dịch tiền ra hiển thị trong trang Giao dịch với dấu trừ và được tính vào gói của bạn, giống như tiền vào. Số liệu và biểu đồ ở Tổng quan vẫn chỉ tính tiền vào.',
+      'Thông báo tiền ra cho ACB — ApiPay giờ ghi nhận cả tiền ra khỏi tài khoản ACB. Ở trang Ngân hàng, mở Thao tác của tài khoản và chọn Bật thông báo tiền ra, rồi nhập mã OTP mà ACB gửi cho chủ tài khoản. Bạn nhận email khi có tiền ra, và có thể chọn thêm Telegram, Slack, Lark, Discord hoặc trình duyệt ở dòng Tiền ra (ACB) trong Kênh thông báo. Giao dịch tiền ra hiển thị trong trang Giao dịch với dấu trừ và được tính vào gói của bạn, giống như tiền vào. Số liệu và biểu đồ ở Tổng quan vẫn chỉ tính tiền vào.',
       'Sự kiện webhook `transaction.out` — chọn sự kiện này khi tạo hoặc sửa webhook để nhận giao dịch tiền ra. Hãy kiểm tra sự kiện trong code trước khi đánh dấu đơn hàng đã thanh toán.',
       'Trang khách hàng trong ApiPay Connect — mỗi khách hàng giờ có trang riêng với các ngân hàng đã liên kết, nơi bạn có thể tìm kiếm, bật, tắt hoặc xóa ngân hàng. Bạn cũng có thể xóa khách hàng không còn ngân hàng liên kết.',
       'Giới hạn API key vào máy chủ của bạn — khi API key live chỉ được dùng từ vài IP ổn định, trang API Keys gợi ý chỉ cho phép các IP đó, chỉ với một lần bấm.',

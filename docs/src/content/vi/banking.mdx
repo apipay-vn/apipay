@@ -48,7 +48,8 @@ Cần biết:
 
 - Mỗi giao dịch tiền ra được tính vào [gói](/vi/subscription) của bạn, giống như tiền vào.
 - Webhook có sự kiện `transaction.out` sẽ nhận giao dịch này. Nếu code của bạn đánh dấu đơn hàng đã thanh toán, hãy kiểm tra để chỉ làm vậy với `transaction.in`. Xem [Webhook](/vi/api/webhooks#sự-kiện-transactionout).
-- Loa thanh toán, các kênh chat và số tổng ở trang Tổng quan chỉ tính tiền vào.
+- Bạn nhận email khi có tiền ra. Muốn nhận cả trên trình duyệt, Telegram, Slack, Lark hoặc Discord, mở **Kênh thông báo** và chọn ở dòng **Tiền ra (ACB)**.
+- Loa thanh toán và số tổng ở trang Tổng quan chỉ tính tiền vào.
 - ApiPay chỉ ghi nhận các giao dịch này, không bao giờ chuyển tiền ra khỏi tài khoản của bạn.
 - Nếu không thấy tùy chọn này, tài khoản đó chưa dùng được. Tài khoản do khách hàng của bạn liên kết qua [ApiPay Connect](/vi/connect) không có tùy chọn này.
 
