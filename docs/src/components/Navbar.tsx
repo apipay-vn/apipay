@@ -36,7 +36,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 
 	return (
 		<>
-		{/* Softens content scrolling through the gap above the floating header. */}
+		{/* Softens content scrolling above and beside the top half of the floating header. */}
 		<div data-slot="site-header-gap" aria-hidden className="navbar-gap" />
 		<header className="navbar">
 			<div data-slot="site-header" aria-hidden className="navbar-glass" />
@@ -142,7 +142,7 @@ export function Navbar({onMenuToggle, onSearchOpen}: NavbarProps) {
 					top: var(--banner-height);
 					left: 0;
 					right: 0;
-					height: 1.5rem;
+					height: 2.5rem; /* down to the middle of .navbar */
 					z-index: 30;
 					pointer-events: none;
 				}

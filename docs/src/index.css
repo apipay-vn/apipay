@@ -102,6 +102,7 @@
 	background: none;
 	-webkit-backdrop-filter: blur(12px);
 	backdrop-filter: blur(12px);
+	mask-image: linear-gradient(to bottom, #000 75%, transparent);
 }
 
 /* ===== Base ===== */
