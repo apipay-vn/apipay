@@ -5,7 +5,7 @@ description: Receive payment notifications by webhook (IPN)
 
 # Webhooks
 
-When money arrives in a connected bank account, ApiPay sends a signed `POST` request to your URL. Webhooks are the equivalent of **IPN** in other payment gateways.
+When money arrives in a connected bank account, or leaves an account with [money-out notifications](/en/banking#money-out-notifications) on, ApiPay sends a signed `POST` request to your URL. Webhooks are the equivalent of **IPN** in other payment gateways.
 
 Integration takes 3 steps:
 
@@ -69,7 +69,7 @@ Each webhook receives only the events you pick.
 | Event                       | Sent when                                                        |
 | --------------------------- | ---------------------------------------------------------------- |
 | `transaction.in`            | Money arrives in your bank account                               |
-| `transaction.out`           | Money leaves your bank account                                   |
+| `transaction.out`           | Money leaves an ACB account that has [money-out notifications](/en/banking#money-out-notifications) on |
 | `payment_request.completed` | One of your payment requests is paid                             |
 
 In the dashboard, open **Webhooks**, add or edit a webhook and open the **Events** section. A new webhook starts with `transaction.in` selected. Tick the others if you need them.
@@ -128,6 +128,18 @@ Otherwise match the order by `amount` and `content`. Banks add text around the d
 ```javascript
 // orderCode has letters and digits only, because banks may drop other characters
 const isForOrder = new RegExp(`${orderCode}(?!\\d)`, "i").test(data.content || "");
+```
+
+## Event `transaction.out`
+
+ApiPay sends this event when money leaves an account that has [money-out notifications](/en/banking#money-out-notifications) on. Only ACB accounts can turn them on.
+
+The body has the same fields as `transaction.in`, with `event` set to `transaction.out` and `data.type` set to `OUT`. `data.accountNumber` is the account the money left.
+
+> **Check the event before you mark an order as paid.** Webhooks created by API without `events` receive both `transaction.in` and `transaction.out`. To get only money in, send `"events": ["transaction.in"]`.
+
+```javascript
+if (payload.event !== "transaction.in") return res.sendStatus(200);
 ```
 
 ## Event `payment_request.completed`

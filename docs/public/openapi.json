@@ -1110,6 +1110,48 @@
         "responses": {"200": {"description": "`newStatus` is 1 (active) or 0 (inactive)"}}
       }
     },
+    "/v1/client/banks/{publicId}/money-out": {
+      "post": {
+        "tags": ["Banks"],
+        "summary": "Turn on money-out notifications",
+        "description": "For accounts with `moneyOutSupported: true` (ACB). The bank sends the account holder an OTP; finish with money-out/confirm within 4 minutes. Each money-out transaction counts toward the plan.",
+        "operationId": "enableBankMoneyOut",
+        "security": [{"bearerAuth": []}],
+        "parameters": [{"name": "publicId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"201": {"description": "`OTP: 1` means the code must be confirmed. `OTP: 0` means it is already on."}}
+      },
+      "delete": {
+        "tags": ["Banks"],
+        "summary": "Turn off money-out notifications",
+        "description": "The bank sends the account holder an OTP; finish with money-out/confirm within 4 minutes. Money in is not affected.",
+        "operationId": "disableBankMoneyOut",
+        "security": [{"bearerAuth": []}],
+        "parameters": [{"name": "publicId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "responses": {"200": {"description": "`OTP: 1` means the code must be confirmed. `OTP: 0` means it is already off."}}
+      }
+    },
+    "/v1/client/banks/{publicId}/money-out/confirm": {
+      "post": {
+        "tags": ["Banks"],
+        "summary": "Confirm the money-out OTP",
+        "operationId": "confirmBankMoneyOut",
+        "security": [{"bearerAuth": []}],
+        "parameters": [{"name": "publicId", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["otp"],
+                "properties": {"otp": {"type": "string"}}
+              }
+            }
+          }
+        },
+        "responses": {"201": {"description": "Changed. `moneyOutEnabled` has the new state."}}
+      }
+    },
     "/v1/client/banks/{publicId}/confirm-delete": {
       "post": {
         "tags": ["Banks"],
@@ -1323,7 +1365,7 @@
             "type": "array",
             "minItems": 1,
             "items": {"type": "string", "enum": ["transaction.in", "transaction.out", "payment_request.completed"]},
-            "description": "Events to receive. Default: `transaction.in` and `transaction.out`. Add `payment_request.completed` to confirm orders."
+            "description": "Events to receive. Default: `transaction.in` and `transaction.out` (`transaction.out` only fires for ACB accounts with money-out notifications on). Add `payment_request.completed` to confirm orders."
           },
           "isActive": {"type": "boolean", "default": true, "description": "Enable or disable the webhook"},
           "timeoutSeconds": {

@@ -450,6 +450,7 @@ You pick a term at checkout. Before you confirm, you see the total, the discount
 - ApiPay alerts you at 80% and 100% of your monthly quota.
 - Transactions over the quota are charged to your **prepaid balance** at your plan's unit price. The free plan charges 380 VND per extra transaction.
 - Keep enough balance. When it covers fewer than 100 more transactions, ApiPay warns you by email, in the dashboard and in the chat channels you connected. When it runs out, you need to top up to keep using the service.
+- Money-out transactions count too, once you turn on [money-out notifications](/en/banking#money-out-notifications).
 - Failed transactions are never charged.
 
 ---
@@ -553,7 +554,27 @@ Open **Banks** in the sidebar. Each row has a status switch and a **...** menu:
 - **Turn on or off**: flip the switch to pause or resume payments.
 - **View transactions**: transactions for this account only.
 - **Edit nickname**: up to 50 characters, only you see it in the dashboard.
-- **Delete Bank**: remove the account from ApiPay.
+- **Delete Bank**: remove the account from ApiPay. Turn off money-out notifications first if they are on.
+
+## Money-out notifications
+
+By default ApiPay records only money coming in. For an ACB account, you can also record money going out.
+
+**Example:** your shop pays suppliers from its ACB account. With money-out notifications on, each payment you send appears in **Transactions** next to the money you receive, and your accounting software gets it by webhook.
+
+1. Open **Banks**, choose your ACB account and click **Actions**.
+2. Click **Turn on money-out notifications**, read the notes and click **Send OTP**.
+3. Enter the OTP that ACB sends to the account holder. It is valid for 4 minutes.
+
+To stop, choose **Turn off money-out notifications** and confirm with a new OTP. Money in is not affected.
+
+Good to know:
+
+- Each money-out transaction counts toward your [plan](/en/subscription), like money in.
+- Webhooks with the `transaction.out` event receive it. If your code marks orders as paid, check that it does so only for `transaction.in`. See [Webhooks](/en/api/webhooks#event-transactionout).
+- Payment Speaker, chat channels and the totals on the Overview page cover only money in.
+- ApiPay only records these transactions. It never moves money out of your account.
+- If you do not see the option, it is not available for that account yet. Accounts linked by your customers through [ApiPay Connect](/en/connect) do not have it.
 
 ## Related
 
@@ -909,7 +930,7 @@ The [free plan](/en/subscription) supports two bank accounts. An account that is
 
 | Bank | Personal | Business | Household business | Notes |
 |------|----------|----------|--------------------|-------|
-| ACB | Auto | Auto | Auto | |
+| ACB | Auto | Auto | Auto | Can also report [money out](/en/banking#money-out-notifications) |
 | Agribank | Auto | Auto | Auto | The account must be registered for e-commerce. Businesses submit Form 01 (Loa báo có) at a branch first, then link with no OTP |
 | BIDV | Auto | Activation request | Auto | |
 | Co-opBank | Auto | Auto | Auto | |
@@ -2901,7 +2922,7 @@ Source: https://docs.apipay.vn/en/api/webhooks
 
 # Webhooks
 
-When money arrives in a connected bank account, ApiPay sends a signed `POST` request to your URL. Webhooks are the equivalent of **IPN** in other payment gateways.
+When money arrives in a connected bank account, or leaves an account with [money-out notifications](/en/banking#money-out-notifications) on, ApiPay sends a signed `POST` request to your URL. Webhooks are the equivalent of **IPN** in other payment gateways.
 
 Integration takes 3 steps:
 
@@ -2965,7 +2986,7 @@ Each webhook receives only the events you pick.
 | Event                       | Sent when                                                        |
 | --------------------------- | ---------------------------------------------------------------- |
 | `transaction.in`            | Money arrives in your bank account                               |
-| `transaction.out`           | Money leaves your bank account                                   |
+| `transaction.out`           | Money leaves an ACB account that has [money-out notifications](/en/banking#money-out-notifications) on |
 | `payment_request.completed` | One of your payment requests is paid                             |
 
 In the dashboard, open **Webhooks**, add or edit a webhook and open the **Events** section. A new webhook starts with `transaction.in` selected. Tick the others if you need them.
@@ -3024,6 +3045,18 @@ Otherwise match the order by `amount` and `content`. Banks add text around the d
 ```javascript
 // orderCode has letters and digits only, because banks may drop other characters
 const isForOrder = new RegExp(`${orderCode}(?!\\d)`, "i").test(data.content || "");
+```
+
+## Event `transaction.out`
+
+ApiPay sends this event when money leaves an account that has [money-out notifications](/en/banking#money-out-notifications) on. Only ACB accounts can turn them on.
+
+The body has the same fields as `transaction.in`, with `event` set to `transaction.out` and `data.type` set to `OUT`. `data.accountNumber` is the account the money left.
+
+> **Check the event before you mark an order as paid.** Webhooks created by API without `events` receive both `transaction.in` and `transaction.out`. To get only money in, send `"events": ["transaction.in"]`.
+
+```javascript
+if (payload.event !== "transaction.in") return res.sendStatus(200);
 ```
 
 ## Event `payment_request.completed`
@@ -3397,6 +3430,8 @@ curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
         "vaNumber": "VA001",
         "status": "ACTIVE",
         "manualActivationPending": false,
+        "moneyOutSupported": false,
+        "moneyOutEnabled": false,
         "createdAt": "2026-04-25T10:00:00.000Z"
       }
     ],
@@ -3413,6 +3448,8 @@ curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
 | `vaNumber` | string \| null | Virtual account number, if any |
 | `status` | string | `ACTIVE` in use, `INACTIVE` turned off, `PENDING` waiting for OTP or activation |
 | `manualActivationPending` | boolean | `true` while ApiPay is processing a manual activation |
+| `moneyOutSupported` | boolean | `true` if this account can turn on [money-out notifications](#turn-money-out-notifications-on-or-off) |
+| `moneyOutEnabled` | boolean | `true` while ApiPay also records money leaving this account |
 
 ## Get an account
 
@@ -3471,6 +3508,40 @@ Switches the account between `ACTIVE` and `INACTIVE`. Not available for `PENDING
 }
 ```
 
+## Turn money-out notifications on or off
+
+```bash
+POST /v1/client/banks/:publicId/money-out
+DELETE /v1/client/banks/:publicId/money-out
+```
+
+`POST` turns them on, `DELETE` turns them off. Both work only when the account has `moneyOutSupported: true`, and only in live mode. Read what changes for your plan and webhooks in [Money-out notifications](/en/banking#money-out-notifications).
+
+```json
+{
+  "data": {
+    "status": true,
+    "OTP": 1,
+    "message": "Vui lòng nhập mã OTP ngân hàng vừa gửi đến số điện thoại của bạn",
+    "moneyOutEnabled": false
+  },
+  "statusCode": 201,
+  "timestamp": "2026-12-27T14:27:45.000Z"
+}
+```
+
+With `OTP: 1`, nothing changes until you send the code within 4 minutes. With `OTP: 0`, the change is already done.
+
+```bash
+POST /v1/client/banks/:publicId/money-out/confirm
+```
+
+```json
+{ "otp": "123456" }
+```
+
+The response has the new `moneyOutEnabled`. After a wrong code you can try again until it expires.
+
 ## Rename an account
 
 ```bash
@@ -3489,7 +3560,7 @@ The nickname shows only in your dashboard, never to customers. The response retu
 DELETE /v1/client/banks/:publicId
 ```
 
-Accounts waiting for activation cannot be disconnected.
+Accounts waiting for activation cannot be disconnected. Turn off money-out notifications first if they are on.
 
 ```json
 {

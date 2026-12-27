@@ -30,7 +30,27 @@ Open **Banks** in the sidebar. Each row has a status switch and a **...** menu:
 - **Turn on or off**: flip the switch to pause or resume payments.
 - **View transactions**: transactions for this account only.
 - **Edit nickname**: up to 50 characters, only you see it in the dashboard.
-- **Delete Bank**: remove the account from ApiPay.
+- **Delete Bank**: remove the account from ApiPay. Turn off money-out notifications first if they are on.
+
+## Money-out notifications
+
+By default ApiPay records only money coming in. For an ACB account, you can also record money going out.
+
+**Example:** your shop pays suppliers from its ACB account. With money-out notifications on, each payment you send appears in **Transactions** next to the money you receive, and your accounting software gets it by webhook.
+
+1. Open **Banks**, choose your ACB account and click **Actions**.
+2. Click **Turn on money-out notifications**, read the notes and click **Send OTP**.
+3. Enter the OTP that ACB sends to the account holder. It is valid for 4 minutes.
+
+To stop, choose **Turn off money-out notifications** and confirm with a new OTP. Money in is not affected.
+
+Good to know:
+
+- Each money-out transaction counts toward your [plan](/en/subscription), like money in.
+- Webhooks with the `transaction.out` event receive it. If your code marks orders as paid, check that it does so only for `transaction.in`. See [Webhooks](/en/api/webhooks#event-transactionout).
+- Payment Speaker, chat channels and the totals on the Overview page cover only money in.
+- ApiPay only records these transactions. It never moves money out of your account.
+- If you do not see the option, it is not available for that account yet. Accounts linked by your customers through [ApiPay Connect](/en/connect) do not have it.
 
 ## Related
 

@@ -175,6 +175,8 @@ curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
         "vaNumber": "VA001",
         "status": "ACTIVE",
         "manualActivationPending": false,
+        "moneyOutSupported": false,
+        "moneyOutEnabled": false,
         "createdAt": "2026-04-25T10:00:00.000Z"
       }
     ],
@@ -191,6 +193,8 @@ curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
 | `vaNumber` | string \| null | Virtual account number, if any |
 | `status` | string | `ACTIVE` in use, `INACTIVE` turned off, `PENDING` waiting for OTP or activation |
 | `manualActivationPending` | boolean | `true` while ApiPay is processing a manual activation |
+| `moneyOutSupported` | boolean | `true` if this account can turn on [money-out notifications](#turn-money-out-notifications-on-or-off) |
+| `moneyOutEnabled` | boolean | `true` while ApiPay also records money leaving this account |
 
 ## Get an account
 
@@ -249,6 +253,40 @@ Switches the account between `ACTIVE` and `INACTIVE`. Not available for `PENDING
 }
 ```
 
+## Turn money-out notifications on or off
+
+```bash
+POST /v1/client/banks/:publicId/money-out
+DELETE /v1/client/banks/:publicId/money-out
+```
+
+`POST` turns them on, `DELETE` turns them off. Both work only when the account has `moneyOutSupported: true`, and only in live mode. Read what changes for your plan and webhooks in [Money-out notifications](/en/banking#money-out-notifications).
+
+```json
+{
+  "data": {
+    "status": true,
+    "OTP": 1,
+    "message": "Vui lòng nhập mã OTP ngân hàng vừa gửi đến số điện thoại của bạn",
+    "moneyOutEnabled": false
+  },
+  "statusCode": 201,
+  "timestamp": "2026-12-27T14:27:45.000Z"
+}
+```
+
+With `OTP: 1`, nothing changes until you send the code within 4 minutes. With `OTP: 0`, the change is already done.
+
+```bash
+POST /v1/client/banks/:publicId/money-out/confirm
+```
+
+```json
+{ "otp": "123456" }
+```
+
+The response has the new `moneyOutEnabled`. After a wrong code you can try again until it expires.
+
 ## Rename an account
 
 ```bash
@@ -267,7 +305,7 @@ The nickname shows only in your dashboard, never to customers. The response retu
 DELETE /v1/client/banks/:publicId
 ```
 
-Accounts waiting for activation cannot be disconnected.
+Accounts waiting for activation cannot be disconnected. Turn off money-out notifications first if they are on.
 
 ```json
 {

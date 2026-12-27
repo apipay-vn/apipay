@@ -5,7 +5,7 @@ description: Nhận thông báo thanh toán qua webhook (IPN)
 
 # Webhooks
 
-Khi có tiền vào tài khoản ngân hàng đã kết nối, ApiPay gửi một request `POST` có chữ ký đến URL của bạn. Webhook tương đương với **IPN** ở các cổng thanh toán khác.
+Khi có tiền vào tài khoản ngân hàng đã kết nối, hoặc tiền ra khỏi tài khoản đã bật [thông báo tiền ra](/vi/banking#thông-báo-tiền-ra), ApiPay gửi một request `POST` có chữ ký đến URL của bạn. Webhook tương đương với **IPN** ở các cổng thanh toán khác.
 
 Tích hợp gồm 3 bước:
 
@@ -69,7 +69,7 @@ Mỗi webhook chỉ nhận những sự kiện bạn chọn.
 | Sự kiện                     | Gửi khi                                                          |
 | --------------------------- | ---------------------------------------------------------------- |
 | `transaction.in`            | Có tiền vào tài khoản ngân hàng của bạn                          |
-| `transaction.out`           | Có tiền ra khỏi tài khoản ngân hàng của bạn                      |
+| `transaction.out`           | Có tiền ra khỏi tài khoản ACB đã bật [thông báo tiền ra](/vi/banking#thông-báo-tiền-ra) |
 | `payment_request.completed` | Một yêu cầu thanh toán của bạn được thanh toán                   |
 
 Trong dashboard, mở **Webhooks**, thêm hoặc sửa webhook rồi mở mục **Sự kiện**. Webhook mới được chọn sẵn `transaction.in`. Tích thêm sự kiện khác nếu bạn cần.
@@ -128,6 +128,18 @@ Nếu không, đối chiếu đơn hàng theo `amount` và `content`. Ngân hàn
 ```javascript
 // orderCode chỉ gồm chữ và số, vì ngân hàng có thể bỏ các ký tự khác
 const isForOrder = new RegExp(`${orderCode}(?!\\d)`, "i").test(data.content || "");
+```
+
+## Sự kiện `transaction.out`
+
+ApiPay gửi sự kiện này khi có tiền ra khỏi tài khoản đã bật [thông báo tiền ra](/vi/banking#thông-báo-tiền-ra). Hiện chỉ tài khoản ACB bật được.
+
+Nội dung có cùng các trường như `transaction.in`, với `event` là `transaction.out` và `data.type` là `OUT`. `data.accountNumber` là tài khoản có tiền ra.
+
+> **Kiểm tra sự kiện trước khi đánh dấu đơn hàng đã thanh toán.** Webhook tạo qua API mà không gửi `events` sẽ nhận cả `transaction.in` và `transaction.out`. Nếu chỉ cần tiền vào, hãy gửi `"events": ["transaction.in"]`.
+
+```javascript
+if (payload.event !== "transaction.in") return res.sendStatus(200);
 ```
 
 ## Sự kiện `payment_request.completed`

@@ -30,7 +30,27 @@ Mở **Ngân hàng** trên thanh bên. Mỗi dòng có công tắc trạng thái
 - **Bật/tắt**: gạt công tắc để tạm ngừng hoặc tiếp tục nhận thanh toán.
 - **Xem giao dịch**: các giao dịch của riêng tài khoản này.
 - **Đổi tên gợi nhớ**: tối đa 50 ký tự, chỉ bạn thấy trong dashboard.
-- **Xóa ngân hàng**: gỡ tài khoản khỏi ApiPay.
+- **Xóa ngân hàng**: gỡ tài khoản khỏi ApiPay. Nếu đang bật thông báo tiền ra, hãy tắt trước khi xóa.
+
+## Thông báo tiền ra
+
+Mặc định ApiPay chỉ ghi nhận tiền vào. Với tài khoản ACB, bạn có thể ghi nhận cả tiền ra.
+
+**Ví dụ:** cửa hàng của bạn trả tiền nhà cung cấp từ tài khoản ACB. Khi bật thông báo tiền ra, mỗi khoản bạn chuyển đi hiện trong mục **Giao dịch** cạnh các khoản tiền vào, và phần mềm kế toán của bạn nhận được qua webhook.
+
+1. Mở **Ngân hàng**, chọn tài khoản ACB rồi nhấn **Thao tác**.
+2. Nhấn **Bật thông báo tiền ra**, đọc các lưu ý rồi nhấn **Gửi mã OTP**.
+3. Nhập mã OTP mà ACB gửi cho chủ tài khoản. Mã có hiệu lực trong 4 phút.
+
+Muốn dừng, chọn **Tắt thông báo tiền ra** và xác nhận bằng mã OTP mới. Tiền vào không bị ảnh hưởng.
+
+Cần biết:
+
+- Mỗi giao dịch tiền ra được tính vào [gói](/vi/subscription) của bạn, giống như tiền vào.
+- Webhook có sự kiện `transaction.out` sẽ nhận giao dịch này. Nếu code của bạn đánh dấu đơn hàng đã thanh toán, hãy kiểm tra để chỉ làm vậy với `transaction.in`. Xem [Webhook](/vi/api/webhooks#sự-kiện-transactionout).
+- Loa thanh toán, các kênh chat và số tổng ở trang Tổng quan chỉ tính tiền vào.
+- ApiPay chỉ ghi nhận các giao dịch này, không bao giờ chuyển tiền ra khỏi tài khoản của bạn.
+- Nếu không thấy tùy chọn này, tài khoản đó chưa dùng được. Tài khoản do khách hàng của bạn liên kết qua [ApiPay Connect](/vi/connect) không có tùy chọn này.
 
 ## Tài liệu liên quan
 

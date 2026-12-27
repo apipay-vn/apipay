@@ -175,6 +175,8 @@ curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
         "vaNumber": "VA001",
         "status": "ACTIVE",
         "manualActivationPending": false,
+        "moneyOutSupported": false,
+        "moneyOutEnabled": false,
         "createdAt": "2026-04-25T10:00:00.000Z"
       }
     ],
@@ -191,6 +193,8 @@ curl "https://app.apipay.vn/v1/client/banks?status=ACTIVE" \
 | `vaNumber` | string \| null | Số tài khoản ảo, nếu có |
 | `status` | string | `ACTIVE` đang hoạt động, `INACTIVE` đã tắt, `PENDING` chờ OTP hoặc kích hoạt |
 | `manualActivationPending` | boolean | `true` khi ApiPay đang xử lý kích hoạt thủ công |
+| `moneyOutSupported` | boolean | `true` nếu tài khoản này bật được [thông báo tiền ra](#bật-hoặc-tắt-thông-báo-tiền-ra) |
+| `moneyOutEnabled` | boolean | `true` khi ApiPay ghi nhận cả tiền ra khỏi tài khoản này |
 
 ## Lấy chi tiết tài khoản
 
@@ -249,6 +253,40 @@ Chuyển tài khoản giữa `ACTIVE` và `INACTIVE`. Không áp dụng cho tài
 }
 ```
 
+## Bật hoặc tắt thông báo tiền ra
+
+```bash
+POST /v1/client/banks/:publicId/money-out
+DELETE /v1/client/banks/:publicId/money-out
+```
+
+`POST` để bật, `DELETE` để tắt. Chỉ dùng được khi tài khoản có `moneyOutSupported: true` và ở chế độ live. Xem ảnh hưởng đến gói và webhook tại [Thông báo tiền ra](/vi/banking#thông-báo-tiền-ra).
+
+```json
+{
+  "data": {
+    "status": true,
+    "OTP": 1,
+    "message": "Vui lòng nhập mã OTP ngân hàng vừa gửi đến số điện thoại của bạn",
+    "moneyOutEnabled": false
+  },
+  "statusCode": 201,
+  "timestamp": "2026-12-27T14:27:45.000Z"
+}
+```
+
+Với `OTP: 1`, chưa có gì thay đổi cho đến khi bạn gửi mã trong vòng 4 phút. Với `OTP: 0`, thay đổi đã hoàn tất.
+
+```bash
+POST /v1/client/banks/:publicId/money-out/confirm
+```
+
+```json
+{ "otp": "123456" }
+```
+
+Response trả về `moneyOutEnabled` mới. Nếu nhập sai mã, bạn có thể thử lại cho đến khi mã hết hạn.
+
 ## Đổi tên gợi nhớ
 
 ```bash
@@ -267,7 +305,7 @@ Tên gợi nhớ chỉ hiển thị trong dashboard, khách hàng không thấy.
 DELETE /v1/client/banks/:publicId
 ```
 
-Tài khoản đang chờ kích hoạt không thể ngắt kết nối.
+Tài khoản đang chờ kích hoạt không thể ngắt kết nối. Nếu đang bật thông báo tiền ra, hãy tắt trước.
 
 ```json
 {
