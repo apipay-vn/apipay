@@ -1,4 +1,6 @@
+import {useEffect} from 'react';
 import {Link, matchPath, Navigate, Outlet, useLocation, useParams} from 'react-router-dom';
+import {hasRealGpu} from '../lib/gpu';
 import {isLocale} from '../lib/i18n';
 import {localePath, useLocale} from '../lib/hooks';
 import {cn} from '../lib/utils';
@@ -20,6 +22,13 @@ export function Layout() {
 	const {locale, t} = useLocale();
 	const {pathname} = useLocation();
 
+	// Turns on the frosted header, see index.css
+	useEffect(() => {
+		const root = document.documentElement;
+		if ('glassGpu' in root.dataset || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+		if (hasRealGpu()) root.dataset.glassGpu = '';
+	}, []);
+
 	if (!isLocale(param)) {
 		return <Navigate to="/vi" replace />;
 	}
@@ -31,18 +40,22 @@ export function Layout() {
 
 	return (
 		<div className="flex min-h-screen flex-col">
-			{/* Fades content scrolling through the gap above the floating header. */}
+			{/* Softens content scrolling above and beside the top half of the floating header. */}
 			<div
 				aria-hidden
 				data-slot="site-header-gap"
-				className="pointer-events-none fixed inset-x-0 top-0 z-30 h-6"
+				className="pointer-events-none fixed inset-x-0 top-0 z-30 h-10"
 			/>
 			<header className="sticky top-3 z-40 mt-3 w-[calc(100%-1.5rem)] max-w-6xl self-center">
 				<div data-slot="site-header" aria-hidden className="pointer-events-none absolute inset-0 rounded-full" />
 				<div className="relative flex h-14 items-center justify-between gap-2 px-3 sm:gap-4 sm:px-5">
-					<Link to={localePath(locale)} className="flex items-center gap-2">
+					<Link
+						to={localePath(locale)}
+						aria-label={`${t.common.brand} ${t.common.badge}`}
+						className="flex items-center gap-2"
+					>
 						<LogoIcon className="h-9 w-9 text-primary" />
-						<span className="font-mono text-xl font-bold lowercase tracking-tight">{t.common.brand}</span>
+						<span className="hidden font-mono text-xl font-bold lowercase tracking-tight sm:inline">{t.common.brand}</span>
 						<span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-foreground">
 							{t.common.badge}
 						</span>

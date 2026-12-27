@@ -16,7 +16,7 @@ export function DarkModeToggle({label}: DarkModeToggleProps) {
 			title={label}
 			data-slot="button"
 			data-variant="ghost"
-			className="flex h-9 w-9 items-center justify-center text-muted-foreground hover:text-foreground"
+			className="flex h-10 w-10 items-center justify-center text-muted-foreground hover:text-foreground"
 		>
 			{isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
 		</button>

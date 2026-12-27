@@ -127,6 +127,21 @@
 	--input: 0 0% 86%;
 }
 
+/* Frosted header. Only with a real GPU (data-glass-gpu, set by Layout): software rendering pays for a blur
+   on every scroll frame, so it keeps the opaque lite header from glass.css. */
+:root[data-glass][data-glass-gpu] [data-slot="site-header"] {
+	background: linear-gradient(160deg, var(--glass-sheen), transparent 34%), var(--glass-overlay);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+}
+
+:root[data-glass][data-glass-gpu] [data-slot="site-header-gap"] {
+	background: none;
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+	mask-image: linear-gradient(to bottom, #000 75%, transparent);
+}
+
 @layer utilities {
 	.text-balance {
 		text-wrap: balance;
