@@ -79,6 +79,31 @@ export function getReleaseSidebarChildren(releases: ReleaseNote[], locale: Relea
 
 export const enReleases: ReleaseNote[] = withAnchors([
   {
+    version: '1.40.0',
+    date: '2026-12-27',
+    features: [
+      'Money-out notifications for ACB — ApiPay can now also record money that leaves an ACB account. On the Banks page, open Actions on the account and choose Turn on money-out notifications, then enter the OTP that ACB sends to the account holder. Money-out transactions show in Transactions with a minus sign. They count toward your plan, like money in. Overview totals and charts still show money in only.',
+      '`transaction.out` webhook event — choose it when you create or edit a webhook to receive money-out transactions. Check the event in your code before you mark an order as paid.',
+      'ApiPay Connect customer page — each customer now has a page with all their linked banks, where you can search, turn a bank on or off, or remove it. You can also delete a customer who has no linked banks left.',
+      'Lock your API key to your servers — when your live key has been used from only a few stable IPs, the API Keys page offers to allow only those IPs, in one click.',
+    ],
+    fixes: [
+      'Vietcombank and TPBank — if you approve the link in your banking app later, up to 7 days after the request, the account now activates by itself and you are notified.',
+      'Business accounts — when a tax code cannot be found, you can type the company details yourself at sign-up and in account settings.',
+      'A bank transfer for an ApiPay bill that was already paid or cancelled is now added to your balance.',
+      'New transactions appear live again after a connection problem, without reloading the page.',
+    ],
+    improvements: [
+      'The transaction trend on Overview now shows one bar per day, or per week for long periods, with an average line. Days without payments show as 0.',
+      'The dashboard loads faster and scrolls more smoothly, and Overview charts are easier to read on phones and tablets.',
+      'ApiPay Connect — links made in the dashboard now last 3 days, and the customer list has search and pages.',
+      'The Vibe Code prompt now has your AI agent test a payment on your own computer first. You can copy it before you have an API key or a linked bank.',
+      'The QR image of a paid payment request stops working 24 hours after payment, so nobody pays an old order again.',
+      'New passwords that appear in a public data leak are no longer accepted. Your current password still works.',
+      'Emails are shorter, have a new look, and are readable in dark mode. You also get an email when an AI app is connected to or disconnected from your account.',
+    ],
+  },
+  {
     version: '1.39.0',
     date: '2026-12-22',
     features: [
@@ -903,6 +928,31 @@ export const enReleases: ReleaseNote[] = withAnchors([
 ]);
 
 export const viReleases: ReleaseNote[] = withAnchors([
+  {
+    version: '1.40.0',
+    date: '2026-12-27',
+    features: [
+      'Thông báo tiền ra cho ACB — ApiPay giờ ghi nhận cả tiền ra khỏi tài khoản ACB. Ở trang Ngân hàng, mở Thao tác của tài khoản và chọn Bật thông báo tiền ra, rồi nhập mã OTP mà ACB gửi cho chủ tài khoản. Giao dịch tiền ra hiển thị trong trang Giao dịch với dấu trừ và được tính vào gói của bạn, giống như tiền vào. Số liệu và biểu đồ ở Tổng quan vẫn chỉ tính tiền vào.',
+      'Sự kiện webhook `transaction.out` — chọn sự kiện này khi tạo hoặc sửa webhook để nhận giao dịch tiền ra. Hãy kiểm tra sự kiện trong code trước khi đánh dấu đơn hàng đã thanh toán.',
+      'Trang khách hàng trong ApiPay Connect — mỗi khách hàng giờ có trang riêng với các ngân hàng đã liên kết, nơi bạn có thể tìm kiếm, bật, tắt hoặc xóa ngân hàng. Bạn cũng có thể xóa khách hàng không còn ngân hàng liên kết.',
+      'Giới hạn API key vào máy chủ của bạn — khi API key live chỉ được dùng từ vài IP ổn định, trang API Keys gợi ý chỉ cho phép các IP đó, chỉ với một lần bấm.',
+    ],
+    fixes: [
+      'Vietcombank và TPBank — nếu bạn duyệt liên kết trong ứng dụng ngân hàng muộn hơn, trong vòng 7 ngày kể từ lúc gửi yêu cầu, tài khoản giờ tự kích hoạt và bạn nhận được thông báo.',
+      'Tài khoản doanh nghiệp — khi không tìm thấy mã số thuế, bạn có thể tự nhập thông tin công ty lúc đăng ký và trong cài đặt tài khoản.',
+      'Tiền chuyển khoản cho một hóa đơn ApiPay đã thanh toán hoặc đã hủy giờ được cộng vào số dư của bạn.',
+      'Giao dịch mới hiển thị trực tiếp trở lại sau khi mất kết nối, không cần tải lại trang.',
+    ],
+    improvements: [
+      'Biểu đồ xu hướng giao dịch ở Tổng quan giờ hiển thị mỗi ngày một cột, hoặc mỗi tuần một cột với khoảng thời gian dài, kèm đường trung bình. Ngày không có giao dịch hiển thị là 0.',
+      'Dashboard tải nhanh hơn, cuộn mượt hơn, và biểu đồ ở Tổng quan dễ đọc hơn trên điện thoại và máy tính bảng.',
+      'ApiPay Connect — link tạo trên dashboard giờ có hiệu lực 3 ngày, và danh sách khách hàng có tìm kiếm và phân trang.',
+      'Prompt Vibe Code giờ hướng dẫn AI chạy thử một thanh toán ngay trên máy của bạn trước. Bạn có thể sao chép prompt khi chưa có API key hoặc ngân hàng liên kết.',
+      'Ảnh QR của link thanh toán đã trả tiền ngừng hoạt động sau 24 giờ, để không ai trả lại một đơn cũ.',
+      'Mật khẩu mới từng xuất hiện trong các vụ lộ dữ liệu công khai không còn được chấp nhận. Mật khẩu hiện tại của bạn vẫn dùng được.',
+      'Email ngắn gọn hơn, có giao diện mới và dễ đọc ở chế độ tối. Bạn cũng nhận email khi một ứng dụng AI được kết nối hoặc ngắt kết nối khỏi tài khoản.',
+    ],
+  },
   {
     version: '1.39.0',
     date: '2026-12-22',
