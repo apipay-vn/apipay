@@ -55,7 +55,6 @@ Cần biết:
 - `listen` gửi mỗi webhook một lần, và chỉ với các khoản thanh toán diễn ra khi lệnh đang chạy. Nếu có lỗi hoặc bị lỡ, hãy thanh toán một đơn mới.
 - Chưa có trang thanh toán? `apipay pay:create --sandbox --amount 10000 --content ORDER1` tạo một yêu cầu thanh toán để thử. Yêu cầu này không thuộc đơn nào, nên chỉ cho biết endpoint của bạn có phản hồi.
 - Muốn dùng tệp khác `.env`, thêm `--env-path .env.local` vào `sandbox`, `listen` và `pay:create`.
-- Nếu tài khoản bật xác thực hai lớp hoặc có passkey, hãy tạo khóa thử nghiệm [trong dashboard](#sandbox). Đặt khóa vào `.env` với tên `APIPAY_ACCESS_KEY` và `APIPAY_SECRET_KEY`, rồi chạy `apipay sandbox` để tạo phần còn lại.
 
 ---
 

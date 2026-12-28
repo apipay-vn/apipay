@@ -55,7 +55,6 @@ Good to know:
 - `listen` sends each webhook once, and only for payments made while it runs. After an error or a missed payment, pay a new order.
 - No checkout yet? `apipay pay:create --sandbox --amount 10000 --content ORDER1` creates a payment request to pay. It belongs to no order, so it only shows that your endpoint answers.
 - To use another file than `.env`, add `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
-- With two-factor authentication or a passkey on your account, create the test key [in the dashboard](#sandbox). Put it in `.env` as `APIPAY_ACCESS_KEY` and `APIPAY_SECRET_KEY`, then run `apipay sandbox` for the rest.
 
 ---
 

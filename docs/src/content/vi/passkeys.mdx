@@ -63,6 +63,14 @@ Trong **Cài đặt → Tài khoản → Xác thực**, nhấn biểu tượng �
 
 Nên giữ 2FA, nhất là khi tài khoản vẫn đăng nhập được bằng mật khẩu. Một số thao tác nhạy cảm cần xác nhận lại bằng passkey hoặc 2FA.
 
+### Vì sao ApiPay hỏi mã xác nhận?
+
+Để thanh toán của bạn vẫn an toàn nếu có người khác vào được tài khoản.
+
+- **Tạo hoặc xem khóa API thật, tải plugin:** cần 2FA hoặc passkey. Nếu chưa có, ApiPay hướng dẫn bạn bật 2FA trước. Chỉ làm một lần, mất khoảng một phút.
+- **Thu hồi khóa, ngắt kết nối ngân hàng hoặc bật 2FA:** nếu chưa có 2FA hoặc passkey, ApiPay gửi mã 6 chữ số qua email.
+- **Khóa và ngân hàng thử nghiệm trong sandbox:** ApiPay không hỏi mã.
+
 ---
 
 ## Bước tiếp theo

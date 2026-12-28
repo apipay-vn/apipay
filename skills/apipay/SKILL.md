@@ -41,7 +41,6 @@ apipay sandbox                              # writes the four values to .env, ne
 1. Ask for the email of the user's ApiPay account. Without an account, the user first signs up at https://my.apipay.vn/en/sign-up and verifies the email. A login started before the sign-up can never be approved.
 2. `apipay login` opens the approval page and prints its link (`--no-browser` only prints it). Show the user that link and ask them to approve it in a browser where they are signed in to ApiPay. The link works for 5 minutes. Continue when the command prints `Logged in`.
 3. Make sure git ignores the env file before you run `apipay sandbox`. The command creates a test bank, a test key and a test webhook for `transaction.in` and `payment_request.completed`. For another env file, add `--env-path .env.local` to `sandbox`, `listen` and `pay:create`. If the file already has other values, keep them and use a separate file.
-4. If the command says that the account has two-factor authentication, the user creates the test key in the dashboard and puts it in the env file. Then run `apipay sandbox` again.
 
 ### 3. Authenticate
 
@@ -127,7 +126,7 @@ Only when the user says the integration is ready. Tell them not to sell with a t
 
 1. Activates a plan (the free one works) and connects their bank in the dashboard.
 2. Deploys the app, creates a webhook in the dashboard (Webhooks) for its public HTTPS endpoint and ticks `payment_request.completed` in **Events**.
-3. Replaces the four values on the server: live access key, live secret key, `publicId` of the real bank and the signing secret of that webhook.
+3. Replaces the four values on the server: live access key, live secret key, `publicId` of the real bank and the signing secret of that webhook. The live key needs two-factor authentication or a passkey on the account; the dashboard helps the user turn it on. Never do this step or ask for its codes yourself.
 
 To check the live endpoint without moving money, the user can send a **Live Test** from the dashboard (Sandbox Mode). Those events carry `sandbox: true` and `liveTest: true`, so the app returns 200 and changes nothing.
 
