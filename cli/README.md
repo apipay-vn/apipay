@@ -150,7 +150,11 @@ apipay banks:list --json
 apipay metrics:transactions --json --page 1 --limit 100
 ```
 
-`keys:create` stops if you already have an API key. Add `--replace` to revoke it first; apps that use the old key stop working. `pay:create` uses your only active bank, or the one in `--bank-public-id`.
+`keys:create` stops if you already have an API key. Add `--replace` to swap it for a new one; apps that use the old key stop working.
+
+A live key needs two-factor authentication (2FA) on your account. Turn it on in the [dashboard](https://my.apipay.vn/settings/account?tab=credentials), run `apipay login` again, then `keys:create` asks for the 6-digit code from your authenticator app. Without a terminal, pass it with `--code 123456`. Test keys (`apipay sandbox`) need no 2FA.
+
+`pay:create` uses your only active bank, or the one in `--bank-public-id`.
 
 ## Supported Banks
 

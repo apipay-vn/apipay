@@ -4,6 +4,7 @@ import {AuthenticatedCommand} from "../../lib/base-command.js";
 import {clearApiKey, getApiKey} from "../../lib/config.js";
 import {maskSecret, success} from "../../lib/formatters.js";
 import {promptConfirm} from "../../lib/prompts.js";
+import {getStepUpToken} from "../../lib/step-up.js";
 
 export default class KeysRevoke extends AuthenticatedCommand {
 	static override description = "Revoke an API key";
@@ -61,9 +62,16 @@ export default class KeysRevoke extends AuthenticatedCommand {
 			return;
 		}
 
+		let stepUpToken: string;
+		try {
+			stepUpToken = await getStepUpToken(this.api);
+		} catch (error) {
+			this.handleError(error);
+		}
+
 		this.spinner.start("Revoking API key...");
 		try {
-			await this.api.delete(`/client-auth/keys/${keyId}`, "jwt");
+			await this.api.request("DELETE", `/client-auth/keys/${keyId}`, {authMode: "jwt", stepUpToken});
 			clearApiKey();
 			this.spinner.succeed("API key revoked");
 			success("Key has been permanently revoked.");

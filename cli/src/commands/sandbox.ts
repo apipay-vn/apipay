@@ -1,5 +1,5 @@
 import chalk from "chalk";
-import {ApiClient, ApiError} from "../lib/api-client.js";
+import {ApiClient} from "../lib/api-client.js";
 import {AuthenticatedCommand} from "../lib/base-command.js";
 import {getV1BaseUrl} from "../lib/client-banks.js";
 import {
@@ -121,29 +121,20 @@ export default class Sandbox extends AuthenticatedCommand {
 	private async testKey(
 		current: Partial<SandboxEnv>,
 	): Promise<{accessKey: string; secretKey: string}> {
-		try {
-			const keys: any[] = await this.api.get("/client-auth/keys", "jwt");
-			let key = keys.find((k) => k.isActive);
-			if (!key) {
-				key = await this.api.post("/client-auth/keys", {name: "apipay sandbox"}, "jwt");
-			} else if (key.accessKey === current.APIPAY_ACCESS_KEY && current.APIPAY_SECRET_KEY) {
-				key.secretKey = current.APIPAY_SECRET_KEY;
-			} else {
-				const {secretKey} = await this.api.get(`/client-auth/keys/reveal-secret/${key.id}`, "jwt");
-				key.secretKey = secretKey;
-			}
-			if (!key.accessKey.startsWith(TEST_KEY_PREFIX)) {
-				throw new Error("ApiPay returned a live key instead of a test key. Nothing was written.");
-			}
-			return key;
-		} catch (error) {
-			if (error instanceof ApiError && error.statusCode === 403) {
-				throw new Error(
-					"This account has two-factor authentication, so ApiPay does not hand a key to the terminal. In the dashboard (https://my.apipay.vn), turn on sandbox mode and create an API key. Put it in your env file as APIPAY_ACCESS_KEY and APIPAY_SECRET_KEY, then run `apipay sandbox` again.",
-				);
-			}
-			throw error;
+		const keys: any[] = await this.api.get("/client-auth/keys", "jwt");
+		let key = keys.find((k) => k.isActive);
+		if (!key) {
+			key = await this.api.post("/client-auth/keys", {name: "apipay sandbox"}, "jwt");
+		} else if (key.accessKey === current.APIPAY_ACCESS_KEY && current.APIPAY_SECRET_KEY) {
+			key.secretKey = current.APIPAY_SECRET_KEY;
+		} else {
+			const {secretKey} = await this.api.get(`/client-auth/keys/reveal-secret/${key.id}`, "jwt");
+			key.secretKey = secretKey;
 		}
+		if (!key.accessKey.startsWith(TEST_KEY_PREFIX)) {
+			throw new Error("ApiPay returned a live key instead of a test key. Nothing was written.");
+		}
+		return key;
 	}
 
 	/** Uses the test key where it can: it never reaches live data, and this proves that the key works. */

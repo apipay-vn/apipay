@@ -8,6 +8,7 @@ import {
 	promptExistingKeyAction,
 	promptSecretKey,
 } from "../../lib/prompts.js";
+import {getStepUpToken} from "../../lib/step-up.js";
 import {validateApiKeyName} from "../../lib/validators.js";
 
 export default class KeysCreate extends AuthenticatedCommand {
@@ -22,12 +23,17 @@ export default class KeysCreate extends AuthenticatedCommand {
 				"Revoke the existing key first. Apps that use it stop working",
 			default: false,
 		}),
+		code: Flags.string({
+			description:
+				"6-digit code from your authenticator app, for a run without a terminal",
+		}),
 	};
 
 	static override examples = [
 		"<%= config.bin %> keys:create",
 		"<%= config.bin %> keys:create --name my-shop",
 		"<%= config.bin %> keys:create --name my-shop --replace",
+		"<%= config.bin %> keys:create --name my-shop --code 123456",
 	];
 
 	async run(): Promise<void> {
@@ -88,24 +94,25 @@ export default class KeysCreate extends AuthenticatedCommand {
 			}
 		}
 
-		if (existing) {
-			this.spinner.start("Revoking existing key...");
-			try {
-				await this.api.delete(`/client-auth/keys/${existing.id}`, "jwt");
-				this.spinner.succeed("Existing key revoked");
-			} catch (error) {
-				this.spinner.fail("Failed to revoke the existing key");
-				this.handleError(error);
-			}
-		}
-
 		const name =
 			flags.name?.trim() ??
 			(interactive ? await promptApiKeyName() : "cli-key");
 
+		let stepUpToken: string;
+		try {
+			stepUpToken = await getStepUpToken(this.api, {code: flags.code, givesSecret: true});
+		} catch (error) {
+			this.handleError(error);
+		}
+
 		this.spinner.start("Generating API key...");
 		try {
-			const data = await this.api.post("/client-auth/keys", {name}, "jwt");
+			// The server swaps the key in one call, so a refused request leaves the old key working.
+			const data = await this.api.request("POST", "/client-auth/keys", {
+				body: existing ? {name, replace: true} : {name},
+				authMode: "jwt",
+				stepUpToken,
+			});
 			const key = data?.data ?? data;
 
 			this.spinner.succeed("API key created!");

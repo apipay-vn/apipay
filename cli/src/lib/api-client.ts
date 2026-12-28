@@ -128,9 +128,11 @@ export class ApiClient {
 			body?: any;
 			authMode?: AuthMode;
 			retries?: number;
+			/** One-time proof from getStepUpToken. */
+			stepUpToken?: string;
 		} = {},
 	): Promise<T> {
-		const {body, authMode = "none", retries = MAX_RETRIES} = options;
+		const {body, authMode = "none", retries = MAX_RETRIES, stepUpToken} = options;
 		const url = `${this.baseUrl}${path}`;
 
 		let lastError: Error | null = null;
@@ -139,7 +141,10 @@ export class ApiClient {
 			try {
 				const res = await fetch(url, {
 					method,
-					headers: this.getHeaders(authMode, !!body),
+					headers: {
+						...this.getHeaders(authMode, !!body),
+						...(stepUpToken ? {"X-Step-Up": stepUpToken} : {}),
+					},
 					body: body ? JSON.stringify(body) : undefined,
 				});
 

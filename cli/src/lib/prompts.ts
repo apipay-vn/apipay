@@ -107,6 +107,17 @@ export async function promptOtp(): Promise<string> {
 	});
 }
 
+export async function promptStepUpCode(message: string, canResend: boolean): Promise<string> {
+	const answer = await input({
+		message,
+		validate: (value) => {
+			const code = value.replace(/[\s-]/g, "");
+			return (canResend && !code) || /^\d{6}$/.test(code) || "Enter the 6-digit code";
+		},
+	});
+	return answer.replace(/[\s-]/g, "");
+}
+
 export async function promptCccd(): Promise<string> {
 	return input({
 		message: "CCCD / tax code (linked to bank):",
