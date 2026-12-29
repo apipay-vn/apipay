@@ -82,8 +82,8 @@ export const enReleases: ReleaseNote[] = withAnchors([
     version: '1.41.0',
     date: '2026-12-29',
     features: [
-      'Live API keys now need two-factor authentication (2FA) or a passkey — to create, replace or view a live key, or to download the WooCommerce, WHMCS or HostBill plugin. If you have neither, the dashboard helps you turn on 2FA first, in about a minute. Keys you already use keep working, and test keys never ask.',
-      'Revoking a key, disconnecting a bank or turning on 2FA now asks for a passkey or 2FA. Without either, ApiPay emails you a 6-digit code.',
+      'Live API keys now need two-factor authentication (2FA) or a passkey on your account. Keys you already use keep working, and test keys do not change.',
+      'Sensitive actions now ask you to confirm your identity.',
       'Money out on Overview — when an ACB account has money-out notifications on, Overview now shows how much money went out and adds it to the trend chart. If you only receive money, nothing changes.',
       'Filter by money in or money out on the Transactions page, for accounts with money-out notifications on. Exports follow the filter.',
       'Metrics API — list only money in or money out with the `type` parameter, and read `totalOut` and `countOut` in the overview.',
@@ -949,8 +949,8 @@ export const viReleases: ReleaseNote[] = withAnchors([
     version: '1.41.0',
     date: '2026-12-29',
     features: [
-      'API key thật giờ cần xác thực hai lớp (2FA) hoặc passkey — khi tạo, thay hoặc xem key thật, và khi tải plugin WooCommerce, WHMCS hoặc HostBill. Nếu bạn chưa có, dashboard hướng dẫn bật 2FA trước, mất khoảng một phút. Key đang dùng vẫn hoạt động bình thường, và key thử nghiệm không bao giờ hỏi mã.',
-      'Thu hồi key, ngắt kết nối ngân hàng hoặc bật 2FA giờ cần passkey hoặc 2FA. Nếu bạn chưa có, ApiPay gửi mã 6 chữ số qua email.',
+      'API key thật giờ cần tài khoản có xác thực hai lớp (2FA) hoặc passkey. Key đang dùng vẫn hoạt động bình thường, và key thử nghiệm không thay đổi.',
+      'Các thao tác nhạy cảm giờ cần xác nhận là bạn.',
       'Tiền ra ở Tổng quan — khi tài khoản ACB đã bật thông báo tiền ra, trang Tổng quan giờ hiện tổng tiền ra và thêm vào biểu đồ xu hướng. Nếu bạn chỉ nhận tiền, không có gì thay đổi.',
       'Lọc theo tiền vào hoặc tiền ra ở trang Giao dịch, cho các tài khoản đã bật thông báo tiền ra. File xuất cũng theo bộ lọc này.',
       'Metrics API — lấy riêng tiền vào hoặc tiền ra bằng tham số `type`, và đọc `totalOut`, `countOut` trong số liệu tổng quan.',
