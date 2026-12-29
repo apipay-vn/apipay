@@ -639,7 +639,6 @@ Good to know:
 - `listen` sends each webhook once, and only for payments made while it runs. After an error or a missed payment, pay a new order.
 - No checkout yet? `apipay pay:create --sandbox --amount 10000 --content ORDER1` creates a payment request to pay. It belongs to no order, so it only shows that your endpoint answers.
 - To use another file than `.env`, add `--env-path .env.local` to `sandbox`, `listen` and `pay:create`.
-- With two-factor authentication or a passkey on your account, create the test key [in the dashboard](#sandbox). Put it in `.env` as `APIPAY_ACCESS_KEY` and `APIPAY_SECRET_KEY`, then run `apipay sandbox` for the rest.
 
 ---
 
@@ -1204,7 +1203,7 @@ The **Activity** tab records staff sign-ins and changes to staff, permissions an
 
 ## Good to know
 
-- **Some sensitive actions need confirmation with a passkey or 2FA.** See [Passkeys](/en/passkeys).
+- **Some sensitive actions need confirmation with a passkey, 2FA or a code sent to your email.** See [Passkeys](/en/passkeys).
 - **Deleting a store or staff member revokes access immediately.** Move receiving accounts and staff to another store before deleting a store.
 - **Never give API keys to staff.** An API key acts with full owner access and is not limited by store.
 - **Staff can use the ApiPay mobile app** with the email and password you set, and only see what they have permission for.
@@ -1479,6 +1478,14 @@ Sign in with your password, Google or GitHub, delete the old passkey, then creat
 
 Keep 2FA on, especially if your account can still sign in with a password. Some sensitive actions ask you to confirm again with a passkey or 2FA.
 
+### Why does ApiPay ask me for a code?
+
+This keeps your payments safe if someone else gets into your account.
+
+- **Creating or viewing a live API key, or downloading a plugin:** you need 2FA or a passkey. If you have neither, ApiPay helps you turn on 2FA first. It takes about a minute, once.
+- **Revoking a key, disconnecting a bank or turning on 2FA:** without 2FA or a passkey, ApiPay emails you a 6-digit code.
+- **Test keys and test banks in sandbox:** ApiPay never asks.
+
 ---
 
 ## Next steps
@@ -1554,7 +1561,7 @@ Create a payment request on your server, redirect the customer to `payUrl`, then
 
 ## Before You Start
 
-- Create an API key in [**Integrations > Web App > API Keys**](https://my.apipay.vn/en/integrations/api-keys).
+- Create an API key in [**Integrations > Web App > API Keys**](https://my.apipay.vn/en/integrations/api-keys). A live key needs [2FA or a passkey](/en/passkeys) on your account.
 - Connect at least one account in **Banks**.
 - Store `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_BANK_PUBLIC_ID` and `APIPAY_WEBHOOK_SECRET` in environment variables.
 - Call ApiPay from your server only, never from the browser.
@@ -3496,7 +3503,7 @@ GET /v1/client/banks/summary
 PATCH /v1/client/banks/:publicId/status
 ```
 
-Switches the account between `ACTIVE` and `INACTIVE`. Not available for `PENDING` accounts. If you have turned on a passkey or authenticator app for your ApiPay account, the API returns `403`; turn the bank on or off in the dashboard instead.
+Switches the account between `ACTIVE` and `INACTIVE`. Not available for `PENDING` accounts.
 
 ```json
 {
