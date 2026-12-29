@@ -5,7 +5,7 @@ description: Tra cứu giao dịch và số liệu tổng quan
 
 # Metrics API
 
-Tra cứu giao dịch đã nhận và số liệu tổng quan. Mọi request cần header `Authorization: Bearer <Auth>` (xem [Xác thực API](/vi/api/authentication)).
+Tra cứu giao dịch và số liệu tổng quan. Mọi request cần header `Authorization: Bearer <Auth>` (xem [Xác thực API](/vi/api/authentication)).
 
 ## Bộ lọc thời gian
 
@@ -30,6 +30,7 @@ Ngoài bộ lọc thời gian:
 | `search`        | string   | Không    | Tìm theo mã tham chiếu, nội dung, số tài khoản hoặc số VA    |
 | `bankPublicId`  | string[] | Không    | Lọc theo tài khoản ngân hàng. Truyền nhiều lần để lọc nhiều  |
 | `accountNumber` | string   | Không    | Lọc theo số tài khoản hoặc số VA                             |
+| `type`          | string   | Không    | `IN` là tiền vào, `OUT` là tiền ra. Bỏ trống để lấy cả hai   |
 | `sortBy`        | string   | Không    | `transactionDate` (mặc định), `amount` hoặc `createdAt`      |
 | `sortOrder`     | string   | Không    | `desc` (mặc định) hoặc `asc`                                 |
 | `page`          | number   | Không    | Mặc định `1`                                                 |
@@ -72,6 +73,15 @@ curl -G https://app.apipay.vn/v1/client/metrics/transactions \
 }
 ```
 
+Danh sách gồm tiền vào và cả tiền ra của các tài khoản ACB đã bật [thông báo tiền ra](/vi/banking#thông-báo-tiền-ra). Nếu code của bạn đánh dấu đơn hàng đã thanh toán từ danh sách này, hãy truyền `type=IN`. Để chỉ lấy tiền ra, ví dụ các khoản trả nhà cung cấp trong tháng:
+
+```bash
+curl -G https://app.apipay.vn/v1/client/metrics/transactions \
+  -H "Authorization: Bearer <Auth>" \
+  --data-urlencode "period=this_month" \
+  --data-urlencode "type=OUT"
+```
+
 Danh sách này được lưu bộ nhớ đệm trong thời gian ngắn. Để kiểm tra giao dịch mới theo vòng lặp, truyền `withTotal=false`: danh sách luôn mới nhất, còn `meta.total` và `meta.totalPages` trả về `null`. Muốn nhận ngay khi tiền về, dùng [webhook](/vi/api/webhooks) thay vì gọi API liên tục.
 
 ## Chi tiết giao dịch
@@ -84,7 +94,7 @@ GET /v1/client/metrics/transactions/:id
 
 ## Tổng quan
 
-Tổng tiền vào, số giao dịch và giá trị trung bình trong khoảng thời gian đã chọn.
+Tiền vào, tiền ra, số giao dịch và giá trị trung bình trong khoảng thời gian đã chọn.
 
 ```bash
 GET /v1/client/metrics/overview
@@ -100,6 +110,8 @@ curl -G https://app.apipay.vn/v1/client/metrics/overview \
 {
   "data": {
     "totalIn": 5000000,
+    "totalOut": 1200000,
+    "countOut": 4,
     "totalTransactions": 50,
     "averageAmount": 100000,
     "comparison": null
@@ -112,6 +124,8 @@ curl -G https://app.apipay.vn/v1/client/metrics/overview \
 | Trường              | Kiểu           | Mô tả                                                    |
 | ------------------- | -------------- | -------------------------------------------------------- |
 | `totalIn`           | number         | Tổng tiền vào (VND)                                      |
-| `totalTransactions` | number         | Số giao dịch                                             |
-| `averageAmount`     | number         | Giá trị trung bình mỗi giao dịch (VND)                   |
-| `comparison`        | object \| null | So sánh với kỳ trước. Chỉ có khi `period=this_month`     |
+| `totalOut`          | number         | Tổng tiền ra (VND). Bằng `0` nếu ApiPay không ghi nhận khoản nào |
+| `countOut`          | number         | Số giao dịch tiền ra                                     |
+| `totalTransactions` | number         | Số giao dịch tiền vào                                    |
+| `averageAmount`     | number         | Giá trị trung bình mỗi giao dịch tiền vào (VND)          |
+| `comparison`        | object \| null | So sánh tiền vào với kỳ trước. Chỉ có khi `period=this_month`     |

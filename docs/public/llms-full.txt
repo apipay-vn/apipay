@@ -573,7 +573,7 @@ Good to know:
 - Each money-out transaction counts toward your [plan](/en/subscription), like money in.
 - Webhooks with the `transaction.out` event receive it. If your code marks orders as paid, check that it does so only for `transaction.in`. See [Webhooks](/en/api/webhooks#event-transactionout).
 - You get an email about money out. To also get it in your browser, Telegram, Slack, Lark or Discord, open **Notification Channels** and tick the channels in the **Money Out (ACB)** row.
-- Payment Speaker and the totals on the Overview page cover only money in.
+- When you have money out in the period you choose, the Overview page shows its total and adds it to the trend chart. In **Transactions** you can filter by money in or money out. Payment Speaker announces only money in.
 - ApiPay only records these transactions. It never moves money out of your account.
 - If you do not see the option, it is not available for that account yet. Accounts linked by your customers through [ApiPay Connect](/en/connect) do not have it.
 
@@ -3590,7 +3590,7 @@ Source: https://docs.apipay.vn/en/api/metrics
 
 # Metrics API
 
-Look up received transactions and summary figures. Every request needs the header `Authorization: Bearer <Auth>` (see [API Authentication](/en/api/authentication)).
+Look up transactions and summary figures. Every request needs the header `Authorization: Bearer <Auth>` (see [API Authentication](/en/api/authentication)).
 
 ## Time filters
 
@@ -3615,6 +3615,7 @@ In addition to the time filters:
 | `search`        | string   | No       | Search by reference code, description, account or VA number  |
 | `bankPublicId`  | string[] | No       | Filter by bank account. Repeat to filter several             |
 | `accountNumber` | string   | No       | Filter by account or VA number                               |
+| `type`          | string   | No       | `IN` for money in, `OUT` for money out. Leave it out for both |
 | `sortBy`        | string   | No       | `transactionDate` (default), `amount` or `createdAt`         |
 | `sortOrder`     | string   | No       | `desc` (default) or `asc`                                    |
 | `page`          | number   | No       | Default `1`                                                  |
@@ -3657,6 +3658,15 @@ curl -G https://app.apipay.vn/v1/client/metrics/transactions \
 }
 ```
 
+The list has money in and, for ACB accounts with [money-out notifications](/en/banking#money-out-notifications) on, money out. If your code marks orders as paid from this list, send `type=IN`. To get only money out, for example supplier payments this month:
+
+```bash
+curl -G https://app.apipay.vn/v1/client/metrics/transactions \
+  -H "Authorization: Bearer <Auth>" \
+  --data-urlencode "period=this_month" \
+  --data-urlencode "type=OUT"
+```
+
 This list is cached for a short time. To check for new payments in a loop, send `withTotal=false`: the list is always fresh, and `meta.total` and `meta.totalPages` come back `null`. For instant updates, use [webhooks](/en/api/webhooks) instead of polling.
 
 ## Get a transaction
@@ -3669,7 +3679,7 @@ GET /v1/client/metrics/transactions/:id
 
 ## Overview
 
-Total received, transaction count and average amount for the selected period.
+Money in, money out, transaction count and average amount for the selected period.
 
 ```bash
 GET /v1/client/metrics/overview
@@ -3685,6 +3695,8 @@ curl -G https://app.apipay.vn/v1/client/metrics/overview \
 {
   "data": {
     "totalIn": 5000000,
+    "totalOut": 1200000,
+    "countOut": 4,
     "totalTransactions": 50,
     "averageAmount": 100000,
     "comparison": null
@@ -3697,9 +3709,11 @@ curl -G https://app.apipay.vn/v1/client/metrics/overview \
 | Field               | Type           | Description                                               |
 | ------------------- | -------------- | --------------------------------------------------------- |
 | `totalIn`           | number         | Total received (VND)                                      |
-| `totalTransactions` | number         | Transaction count                                         |
-| `averageAmount`     | number         | Average amount per transaction (VND)                      |
-| `comparison`        | object \| null | Comparison with the previous period. Only for `period=this_month` |
+| `totalOut`          | number         | Total money out (VND). `0` if ApiPay recorded none        |
+| `countOut`          | number         | Number of money-out transactions                          |
+| `totalTransactions` | number         | Number of money-in transactions                           |
+| `averageAmount`     | number         | Average amount per money-in transaction (VND)             |
+| `comparison`        | object \| null | Money in compared with the previous period. Only for `period=this_month` |
 
 ### Account Lookup
 

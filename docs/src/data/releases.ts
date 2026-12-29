@@ -79,6 +79,17 @@ export function getReleaseSidebarChildren(releases: ReleaseNote[], locale: Relea
 
 export const enReleases: ReleaseNote[] = withAnchors([
   {
+    version: '1.41.0',
+    date: '2026-12-29',
+    features: [
+      'Money out on Overview — when an ACB account has money-out notifications on, Overview now shows how much money went out and adds it to the trend chart. If you only receive money, nothing changes.',
+      'Filter by money in or money out on the Transactions page, for accounts with money-out notifications on. Exports follow the filter.',
+      'Metrics API — list only money in or money out with the `type` parameter, and read `totalOut` and `countOut` in the overview.',
+    ],
+    fixes: [],
+    improvements: ['Docs — a button to go back to the top of long pages.'],
+  },
+  {
     version: '1.40.0',
     date: '2026-12-27',
     features: [
@@ -928,6 +939,17 @@ export const enReleases: ReleaseNote[] = withAnchors([
 ]);
 
 export const viReleases: ReleaseNote[] = withAnchors([
+  {
+    version: '1.41.0',
+    date: '2026-12-29',
+    features: [
+      'Tiền ra ở Tổng quan — khi tài khoản ACB đã bật thông báo tiền ra, trang Tổng quan giờ hiện tổng tiền ra và thêm vào biểu đồ xu hướng. Nếu bạn chỉ nhận tiền, không có gì thay đổi.',
+      'Lọc theo tiền vào hoặc tiền ra ở trang Giao dịch, cho các tài khoản đã bật thông báo tiền ra. File xuất cũng theo bộ lọc này.',
+      'Metrics API — lấy riêng tiền vào hoặc tiền ra bằng tham số `type`, và đọc `totalOut`, `countOut` trong số liệu tổng quan.',
+    ],
+    fixes: [],
+    improvements: ['Tài liệu — thêm nút lên đầu trang cho các trang dài.'],
+  },
   {
     version: '1.40.0',
     date: '2026-12-27',

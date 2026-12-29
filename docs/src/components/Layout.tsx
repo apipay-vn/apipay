@@ -10,6 +10,7 @@ import {
   createDocsTitle,
   createStructuredData,
 } from '@/lib/seo';
+import {BackToTop} from './BackToTop';
 import {Navbar} from './Navbar';
 import {
   PROMO_BANNER_HEIGHT_REM,
@@ -135,13 +136,15 @@ export function Layout({routeMetadata}: LayoutProps) {
       <Navbar onMenuToggle={toggleSidebar} onSearchOpen={() => setSearchOpen(true)} />
       <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
 
-      <main className="main-content">
+      <main className="main-content" tabIndex={-1}>
         <article className="mdx-content animate-fade-in">
           <Outlet />
         </article>
       </main>
 
       <TableOfContents />
+
+      <BackToTop />
 
       <SearchDialog isOpen={searchOpen} onClose={() => setSearchOpen(false)} items={searchItems} />
 
@@ -158,6 +161,10 @@ export function Layout({routeMetadata}: LayoutProps) {
 					min-height: 100vh;
 				}
 
+				.main-content:focus {
+					outline: none;
+				}
+
 				@media (max-width: 1280px) {
 					.main-content {
 						margin-right: 0;
@@ -167,13 +174,13 @@ export function Layout({routeMetadata}: LayoutProps) {
 				@media (max-width: 1024px) {
 					.main-content {
 						margin-left: 0;
-						padding: calc(var(--header-bottom) + 1rem) 1.5rem 3rem;
+						padding: calc(var(--header-bottom) + 1rem) 1.5rem 5.75rem;
 					}
 				}
 
 				@media (max-width: 640px) {
 					.main-content {
-						padding: calc(var(--header-bottom) + 1rem) 1rem 2rem;
+						padding: calc(var(--header-bottom) + 1rem) 1rem calc(4.75rem + env(safe-area-inset-bottom));
 					}
 				}
 			`}</style>

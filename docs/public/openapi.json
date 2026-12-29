@@ -1200,6 +1200,12 @@
           {"$ref": "#/components/parameters/Search"},
           {"name": "accountNumber", "in": "query", "schema": {"type": "string"}},
           {
+            "name": "type",
+            "in": "query",
+            "description": "IN for money in, OUT for money out. Both when omitted.",
+            "schema": {"type": "string", "enum": ["IN", "OUT"]}
+          },
+          {
             "name": "bankPublicId",
             "in": "query",
             "schema": {"type": "array", "items": {"type": "string"}},
